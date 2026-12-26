@@ -972,7 +972,7 @@ const Refills={
     put('#brokemsg',n?`Would you like a ${REFILL.one} of ${fmt(START)}?`:`You have used all ${REFILL.perDay} ${REFILL.many} for today.${wheel?' You still have a free spin on the bonus wheel.':''}`);
     put('#brokeleft',n?`${this.count(n)}.`:`${REFILL.perDay} more in ${this.wait()}`);
     $('#comp').hidden=!n;$('#brokewheel').hidden=!wheel;$('#brokelobby').hidden=!!n;
-    put('#refillcount',this.count(n));put('#refillwait',n===REFILL.perDay?'Yours if you run out of chips.':`Back to ${REFILL.perDay} in ${this.wait()}`);
+    put('#refillcount',this.count(n));put('#refillwait',n===REFILL.perDay?'':`Back to ${REFILL.perDay} in ${this.wait()}`);
     const pips=Array.from({length:REFILL.perDay},(_,i)=>i<n?'<i class="on"></i>':'<i></i>').join('');if($('#refillpips').innerHTML!==pips)$('#refillpips').innerHTML=pips;
     const b=$('#reset'),cost=this.resetCosts();b.disabled=cost&&!n;
     if(!b.dataset.sure)put('#reset',!cost?`Start over with ${fmt(START)}`:n?`Start over with ${fmt(START)} (uses a ${REFILL.one})`:`Start over needs a ${REFILL.one}`);

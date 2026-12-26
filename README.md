@@ -9,6 +9,8 @@ A bright, colorful casino you can play right in your browser. It's play money on
 - **Slots:** Blazing 7s, Tropic Pop and Comet Strike
 - **Table games:** Blackjack, roulette, craps, baccarat and three card poker
 - **Video poker:** Jacks or Better
+- **Plinko:** drop a ball for up to 5.6x your bet
+- **Erika's magic coin:** bet, then pick heads or tails. A win doubles your bet, and there is no max bet
 
 ## Events
 

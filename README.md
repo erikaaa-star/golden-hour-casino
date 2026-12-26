@@ -24,6 +24,7 @@ A bright, colorful casino you can play right in your browser. It's play money on
 
 ## Good to know
 
+- **House Gifts:** if you run out of chips, the house gives you another $1,000, up to 3 times a day. The count starts again at midnight.
 - Your balance is saved in your browser, so it's still there when you come back.
 - Each browser and device keeps its own balance. Clearing your browser data resets it.
 - Everything runs from a single HTML file, with nothing to install.

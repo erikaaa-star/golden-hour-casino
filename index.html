@@ -38,9 +38,10 @@ body:not([data-view=lobby]) .brand{display:none}
 .tbtn{height:40px;padding:0 14px;border-radius:20px;background:#7d0c2f;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .tbtn:hover{background:#a8123f}.tbtn svg{width:20px;height:20px}.tbtn.icon{padding:0 10px}
 #soundbtn .x,#soundbtn.muted .waves{display:none}#soundbtn.muted .x{display:block}
-#cashbtn{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:21px;background:var(--gold);color:var(--ink)}
-#cashbtn:hover{background:var(--lemon)}#cashbtn small{font-weight:800;font-size:14px}
-#balance{font:400 20px/1 var(--sign);min-width:5ch;text-align:right}
+#cashbtn{flex:none;display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:21px;background:var(--gold);color:var(--ink)}
+#cashbtn:hover{background:var(--lemon)}#cashbtn>small{font-weight:800;font-size:14px}
+/* min-width is "$1,000": the $ and comma plus four digit cells */
+#balance{font:400 20px/1 var(--sign);min-width:calc(1.034em + 4*.73em);text-align:right;white-space:nowrap}#balance i{display:inline-block;width:.73em;font-style:normal;text-align:center}#balance small{font-size:1em}
 #cashbtn.bump{animation:bump .5s}@keyframes bump{30%{transform:scale(1.12)}}
 
 /* marquee bulbs: a ring of lamps around any box */
@@ -277,14 +278,16 @@ dialog h2{font:400 27px/1.1 var(--sign);color:#b8062a;margin-bottom:12px;text-wr
   .cboard .spot{min-height:56px}.places .sl{font-size:15px}.places small{font-size:14px}.props{grid-template-columns:repeat(4,1fr)}.wide .sl{font-size:16px}.passline .sl{font-size:19px}.spot .puck{right:-3px;top:-4px;width:34px;height:34px;font-size:12px}
   .dicebox{min-height:84px}.screen{padding:24px 20px}.vpt th,.vpt td{padding:1px 3px;white-space:nowrap;font-size:14px}.vpt td{border-left-width:2px}.vpbar{gap:14px}.vpcards{--cw:15.500vw}
 }
+@media(max-width:760px){#where{font-size:16px;white-space:normal;line-height:1.1}}
 @media(max-width:900px){#events{order:-4}.feature{order:-3}#wheelcard,#myscard{order:-2}#chcard{order:-1;grid-column:1/-1}}
 @media(max-width:480px){.ev{padding:10px 14px;gap:10px}.ev strong{font-size:18px}.ev.next{font-size:16px;padding:8px 10px}.ecard{padding:12px}.ecard h2,.wt strong{font-size:16px}#wheelcard svg{width:92px}.evbar{font-size:15px}.tags i{font-size:14px;padding:4px 6px}.slot .cab .msg{min-height:26px;margin:6px 0 2px;font-size:16px}
-.tn strong{font-size:16px}.tn small{font-size:15px;line-height:1.15;display:block;margin-top:2px}#tiles{gap:12px}.tile{min-height:168px}.brand{font-size:27px}#top{gap:7px}.tbtn{padding:0 11px}#cashbtn{padding:0 12px}#cashbtn small{display:none}#balance{font-size:17px}#where{font-size:14px;white-space:normal;line-height:1.1}#lobbybtn span{display:none}.logo.block{font-size:23px}.logo.script{font-size:33px}.feature{min-height:300px}.tj b{font-size:19px}}
+.tn strong{font-size:16px}.tn small{font-size:15px;line-height:1.15;display:block;margin-top:2px}#tiles{gap:12px}.tile{min-height:168px}.brand{font-size:27px}#top{gap:5px;padding-inline:8px}.tbtn{padding:0 9px}.tbtn.icon{padding:0 8px}#cashbtn{padding:0 10px}#cashbtn>small{display:none}#balance{font-size:17px}#balance small{font-size:.7em}#where{font-size:13px;white-space:normal;line-height:1.1}#lobbybtn span{display:none}.logo.block{font-size:23px}.logo.script{font-size:33px}.feature{min-height:300px}.tj b{font-size:19px}}
 @media(max-width:760px){.mcair{--z:clamp(120px,min((100dvh - 455px)*.750,64vw),340px)}}
 @media(max-width:760px) and (max-height:740px){.mc .stage{gap:6px}.mcair{padding-top:0}.slot .machine{--h:min(40dvh,430px)}.panel{row-gap:8px}.slot .cab{padding:22px 20px}.topper{margin-bottom:8px}.spin{width:84px;height:84px}}
 @media(max-width:760px){.pk .stage{padding-inline:2px}.pkboard{--u:calc(min(100vw - 34px,(100dvh - 330px)*1.060,720px)/10)}}
 @media(max-width:480px){.pk .dock{flex-wrap:nowrap;gap:12px}.pk .go{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.bulbs::after{opacity:1}}
+@media(max-width:350px){#where{font-size:0}}
 
 </style>
 </head>
@@ -597,15 +600,22 @@ const Wallet={
   reveal(back){this.pending=Math.max(0,r2(this.pending-back));this.render();this.checkBroke()},
   refund(a){this.settle(a,a)},
   shown:null,
-  brief:n=>innerWidth<480&&n>=1e6, // the phone header has room for about six digits
-  label(n){return this.brief(n)?(n>=1e9?`$${(n/1e9).toFixed(2)}B`:`$${(n/1e6).toFixed(2)}M`):fmt(n)},
+  // What fits in the header: small screens drop cents from $10,000 and shorten from $1 million. Always rounded down, never showing more than you have.
+  label(n){
+    const w=innerWidth,small=w<=760,from=small?1e6:w<=900?1e8:1e12;
+    if(n>=from){const [d,u]=n>=1e12?[1e12,'T']:n>=1e9?[1e9,'B']:[1e6,'M'];return `$${(Math.floor(n/d*100)/100).toFixed(2)}${u}`}
+    return fmt(small&&n>=1e4?Math.floor(n):n);
+  },
+  brief(n){return this.label(n)!==fmt(n)}, // true when the header leaves something out; the bankroll window then gives the full amount
+  // every digit gets the same width, so the box only changes size when the number of digits does
+  paint(n,v){n.innerHTML=this.label(v).replace(/\.\d\d$/,'<small>$&</small>').replace(/\d/g,'<i>$&</i>')},
   render(){
     const n=$('#balance'); if(!n)return; const to=this.available, from=this.shown;
     this.shown=to; cancelAnimationFrame(this.raf);
-    if(from===null||to<=from||calm()){n.textContent=this.label(to);return}
+    if(from===null||to<=from||calm()){this.paint(n,to);return}
     n.parentElement.classList.remove('bump');void n.offsetWidth;n.parentElement.classList.add('bump');
     const t0=performance.now(),D=Math.min(1200,300+(to-from)*2);
-    const step=t=>{const p=Math.min(1,(t-t0)/D);n.textContent=this.label(p<1?Math.floor(from+(to-from)*p):to);if(p<1)this.raf=requestAnimationFrame(step)};
+    const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/D));this.paint(n,r2(to-Math.floor((to-from)*(1-p))));if(p<1)this.raf=requestAnimationFrame(step)};
     this.raf=requestAnimationFrame(step);
   },
   checkBroke(){

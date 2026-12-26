@@ -70,6 +70,9 @@ body:not([data-view=lobby]) .brand{display:none}
 .fine{text-align:center;margin-top:22px}
 
 
+.linepics{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:12px;margin:10px 0 16px}.linepics svg{display:block;width:100%}dialog h3{font:400 19px/1.2 var(--sign);color:#b8062a}.pays.indialog h3{color:var(--lemon)}
+
+#view-tropic .pays .sym{width:28px;height:28px}#view-tropic .ptab td{font-size:17px;line-height:1.1}#view-tropic .pays p{line-height:1.2}
 /* lobby events */
 #events{grid-column:1/-1;display:grid;gap:10px}
 .ev{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:12px 18px}
@@ -338,17 +341,12 @@ const SLOTS={
     }
   },
   tropic:{
-    name:'Tropic Pop', rows:3, lineBets:[.5,1,2.5,5,10],
-    lines:[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1]],
-    strips:/*TROPIC*/["CPLCLGMOCLGOSLOMCLPGOCGLOCMLCOGC","LCOLWCGLMOCGCLOPSLPWCMCOGMCOGLOG","OLGMWOCLMGOCGLCMLPOCLPOCLGSWCMOG","LOLSMGCOPCLOLMCWGOLGMLCWPCGOCGOC","PGCPGMLOGCOLMOGCMLCLCOLSOMCLPOGC"]/*END*/,
-    // pays for 3, 4 and 5 in a row from the left, times the line bet
-    pays:{P:[25,100,500],M:[20,75,300],G:[12,40,150],O:[8,25,100],L:[6,20,75],C:[5,15,50]},
-    scatterPay:{3:2,4:10,5:50}, freeSpins:{3:10,4:15,5:25}, freeMult:2,
-    evalLine(s){
-      const t=s.find(c=>c!=='W'); if(!t||t==='S') return null;
-      let n=0; while(n<5&&(s[n]===t||s[n]==='W')) n++;
-      return n>=3?{key:t,mult:this.pays[t][n-3],cells:n}:null;
-    }
+    name:'Tropic Pop', rows:3, lineBets:[.25,.5,1.25,2.5,5],
+    ways:true, cost:20, // 243 ways: a fruit pays when it shows on 3 or more reels in a row from the left, in any positions
+    strips:/*TROPIC*/["KLBMCTPKCOGMLCBTLCBOLTSBTMGOKPGO","LKOGCBOMKPLCMTKGWBTGCLPBTCOMTKBS","BMCLPOGCBTGOLKBGCLKMPTBMSOWLOCKT","POMBKCGPSLWOKCMBLCTOGKLCGTBOPLKT","MBOGTCOPKLTMSLKCGOMCTOGPBTPLBKCL"]/*END*/,
+    // pays for 3, 4 and 5 reels in a row, times one twentieth of the bet, for each way
+    pays:{P:[40,150,750],M:[25,75,400],G:[18,50,200],K:[15,40,150],O:[10,30,100],T:[10,25,100],L:[8,20,75],B:[6,15,60],C:[5,12,40]},
+    scatterPay:{3:2,4:10,5:50}, freeSpins:{3:10,4:15,5:25}, freeMult:2
   }
 };
 function slotSpin(g,jackpot){ // returns the visible window and every winning line, in line-bet units
@@ -357,7 +355,12 @@ function slotSpin(g,jackpot){ // returns the visible window and every winning li
 }
 function slotEval(g,win,jackpot){
   const wins=[];
-  g.lines.forEach((ln,i)=>{const w=g.evalLine(ln.map((r,c)=>win[c][r]),i,jackpot); if(w) wins.push({...w,line:i})});
+  if(g.ways) for(const t of new Set(win[0])){
+    if(!g.pays[t]) continue;
+    const at=[];for(const w of win){const rows=w.map((c,r)=>c===t||c==='W'?r:-1).filter(r=>r>=0);if(!rows.length)break;at.push(rows)}
+    if(at.length>=3){const ways=at.reduce((a,x)=>a*x.length,1);wins.push({key:t,mult:g.pays[t][at.length-3]*ways,cells:at.length,ways,at})}
+  }
+  else g.lines.forEach((ln,i)=>{const w=g.evalLine(ln.map((r,c)=>win[c][r]),i,jackpot); if(w) wins.push({...w,line:i})});
   const scatters=g.scatterPay?win.flat().filter(c=>c==='S').length:0;
   return {win,wins,scatters,mult:wins.reduce((a,w)=>a+w.mult,0)};
 }
@@ -514,6 +517,7 @@ function load(){
   if(!Number.isFinite(d.mystery)||d.mystery<EVENTS.mystery.seed) d.mystery=EVENTS.mystery.seed;
   if(!d.wheel||typeof d.wheel!=='object'||!Number.isInteger(d.wheel.extra)||d.wheel.extra<0) d.wheel={day:'',extra:0};
   if(!d.daily||!Array.isArray(d.daily.ids)||!Array.isArray(d.daily.paid)||!Array.isArray(d.daily.tables)||!d.daily.prog) d.daily=null;
+  if(d.free&&!d.free.lines){d.free.bet=d.free.bet/2;d.free.lines=20} // free spins saved when the game had 10 lines keep the same total bet
   if(d.freeB&&!(d.freeB.n>0&&d.freeB.bet>0)) d.freeB=null;
   if(d.free&&!(d.free.n>0&&d.free.bet>=0)) d.free=null;
   return d;
@@ -729,6 +733,9 @@ const ART=(()=>{
     G:`<path d="M52 24C52 14 56 8 64 4" stroke="#5c3411" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 20C64 8 82 10 90 22C78 30 62 30 54 20Z" fill="#49b82c" stroke="#23661a" stroke-width="2.500"/>${[[28,36],[50,34],[72,38],[38,53],[61,54],[50,72],[31,68],[69,71],[50,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="url(#rGrape)" stroke="#3d0a72" stroke-width="2.500"/><circle cx="${x-4}" cy="${y-4}" r="3" fill="#fff" opacity=".8"/>`).join('')}`,
     O:`<circle cx="50" cy="54" r="40" fill="url(#rOrange)" stroke="#a94300" stroke-width="4"/><circle cx="50" cy="54" r="31" fill="#fff0c2"/><circle cx="50" cy="54" r="28" fill="#ff9a1f"/><path d="M50 26V82M22 54H78M30 34L70 74M70 34L30 74" stroke="#fff0c2" stroke-width="3.500"/><path d="M52 14C60 2 76 2 84 10C76 20 62 22 52 14Z" fill="#49b82c" stroke="#23661a" stroke-width="2.500"/>`,
     L:`<path d="M8 60C10 34 32 18 56 20C66 20 72 16 80 14C88 14 90 20 86 28C90 36 92 44 90 52C86 74 66 86 44 84C34 84 28 88 20 88C12 86 10 80 12 74C10 70 8 66 8 60Z" fill="url(#rLemon)" stroke="#a97a00" stroke-width="4"/><path d="M24 50C28 38 38 32 50 31" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".85"/>`,
+    K:`<ellipse cx="50" cy="51" rx="44" ry="42" fill="#7a4a1c" stroke="#4a2a0c" stroke-width="4"/><ellipse cx="50" cy="51" rx="37" ry="35" fill="#8fd12a"/><ellipse cx="50" cy="51" rx="27" ry="25" fill="#5fae12"/><ellipse cx="50" cy="51" rx="13" ry="12" fill="#f6ffd6"/><g fill="#1f1408">${Array.from({length:12},(_,i)=>`<ellipse cx="50" cy="30" rx="2.600" ry="4.600" transform="rotate(${i*30} 50 51)"/>`).join('')}</g>`,
+    T:`<path d="M50 96C26 84 8 58 12 36C16 22 34 20 50 26C66 20 84 22 88 36C92 58 74 84 50 96Z" fill="url(#gRed)" stroke="#8a0018" stroke-width="4"/><g fill="#ffe27a">${[[28,42],[44,40],[60,40],[75,44],[34,56],[50,55],[66,57],[42,70],[58,70],[50,83]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.500" ry="4"/>`).join('')}</g><path d="M50 30C40 36 26 34 18 24C28 20 34 18 40 18C38 12 42 6 50 2C58 6 62 12 60 18C66 18 72 20 82 24C74 34 60 36 50 30Z" fill="#3fae2a" stroke="#1c5f17" stroke-width="3" stroke-linejoin="round"/>`,
+    B:`<path d="M20 8L31 5C34 34 52 60 88 66C95 68 96 76 90 79C52 92 14 62 20 8Z" fill="url(#rLemon)" stroke="#9a6a00" stroke-width="4" stroke-linejoin="round"/><path d="M27 20C30 48 50 70 82 74" fill="none" stroke="#d99a00" stroke-width="4" stroke-linecap="round"/><path d="M19 11L31 8L30 0L20 2ZM87 65L96 69L93 79L86 80Z" fill="#5c3a10"/>`,
     C:sym.C,
     S:`<g fill="#ff7a00" stroke="#a11f00" stroke-width="2">${Array.from({length:12},(_,i)=>`<path d="M42 20L50 0L58 20Z" transform="rotate(${i*30} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="31" fill="url(#rLemon)" stroke="#a11f00" stroke-width="3"/><path d="M27 42H48V46C48 54 42 57 37 57C31 57 27 53 27 46ZM52 42H73V46C73 54 69 57 63 57C58 57 52 54 52 46Z" fill="#251038"/><path d="M36 64C44 72 56 72 64 64" stroke="#a11f00" stroke-width="4" fill="none" stroke-linecap="round"/><text x="50" y="96" font-family="Bungee" font-size="21" text-anchor="middle" fill="#fff" stroke="#a5122f" stroke-width="7" paint-order="stroke">BONUS</text>`,
     W:`<path d="M16 78C10 46 18 14 46 12C64 11 70 24 70 34C70 56 58 84 34 92Z" fill="#17132b" stroke="#000" stroke-width="2"/><path d="M34 34C44 24 62 26 66 40C66 58 54 68 42 66C32 62 28 46 34 34Z" fill="#fff"/><path d="M56 24C76 8 98 20 98 46C98 52 96 58 92 60C88 48 78 44 60 46C54 40 52 30 56 24Z" fill="url(#gBeak)" stroke="#8c2600" stroke-width="3"/><path d="M92 60C96 58 98 52 98 46C96 40 92 36 88 34C84 40 86 50 92 60Z" fill="#17132b"/><circle cx="48" cy="33" r="9" fill="#20c5d8"/><circle cx="48" cy="33" r="5" fill="#111"/><circle cx="50" cy="31" r="1.800" fill="#fff"/><text x="50" y="95" font-family="Bungee" font-size="24" text-anchor="middle" fill="#ffe14d" stroke="#0b5a4c" stroke-width="7" paint-order="stroke">WILD</text>`,
@@ -862,16 +869,16 @@ const SLOT_UI={
     rules:`<p>Match symbols from left to right on any of the five lines. All five lines are always in play.</p><p>A flaming Blazing 7 counts as any other 7. Three Blazing 7s on the <b>center line</b> win the progressive jackpot. The jackpot grows a little with every spin and scales with your bet, so the odds are the same at every bet size.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`},
   comet:{set:'s',sub:'1 line, wild multipliers',rows:[['WWW','WWW'],['DDD','DDD'],['LLL','LLL'],['333','333'],['222','222'],['111','111'],['CCC','CCC'],['CC','CC','Any two'],['132','anyBar','Any three bars'],['C','C','Any one']],
     rules:`<p>One payline runs through the middle. The comet is wild and stands in for any symbol. One comet in a win pays 2×, two comets pay 4×.</p><p>Three comets pay 1,000 times your bet.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`},
-  tropic:{set:'t',sub:'5 reels, free spins',
-    rules:`<p>Match three, four or five fruits from the left on any of the 10 lines. The toucan is wild on the middle three reels.</p><p>Three or more suns anywhere award free spins: 3 suns give 10, 4 give 15 and 5 give 25. Every win during free spins is doubled, and you can win more spins.</p><p>Average return to player: about 97%, plus about 2.5% from the mystery jackpot.</p>`}
+  tropic:{set:'t',sub:'243 ways, free spins',
+    rules:`<p>There are no fixed lines to learn. The same fruit on three or more reels in a row, starting from the first reel on the left, always wins. It can be in the top, middle or bottom spot on each reel, which makes 243 ways to win.</p><p>If a fruit shows more than once on a reel, each path through it pays. The toucan stands in for any fruit on the middle three reels.</p><p>Three or more suns anywhere award free spins: 3 suns give 10, 4 give 15 and 5 give 25. Every win during free spins is doubled, and you can win more spins.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`}
 };
-const LINE_COLORS=['#ff1744','#00c2ff','#ffd400','#22d94a','#ff4fd8','#ff8a00','#8f5bff','#00e0b0','#ff6b6b','#b6ff00'];
+const LINE_COLORS=['#ff1744','#00c2ff','#ffd400','#22d94a','#ff4fd8','#ff8a00','#8f5bff','#00e0b0','#ff6b6b','#b6ff00','#e0004d','#0077ff','#ffb000','#00a844','#c400ff','#ff5a00','#4b3bff','#00b5c9','#ff2f92','#7ac100'];
 const MYSTERY_RULE=`<p><b>Mystery jackpot:</b> it can drop on any spin, win or lose. A bigger bet gives a bigger chance, in proportion: 1 in ${(EVENTS.mystery.oneIn/5).toLocaleString('en-US')} at $5 a spin and 1 in ${EVENTS.mystery.oneIn/100} at $100.</p><p><b>Events:</b> Golden Hour (${hourName(EVENTS.golden.hour)} to ${hourName(EVENTS.golden.hour+1)}) adds ${pct(EVENTS.golden.extra)} to every slot win except jackpots.</p>`;
 Object.values(SLOT_UI).forEach(u=>u.rules+=MYSTERY_RULE);
 SLOT_UI.blazing.rules+=`<p>On Lucky 7s Day (the ${EVENTS.sevens.dates.join('th, ')}th) any three 7s pay ${pct(EVENTS.sevens.extra)} extra, except the jackpot. On Fridays you get ${EVENTS.friday.spins} free spins at ${fmt(EVENTS.friday.line*5)} each, good until midnight.</p>`;
 class SlotMachine{
   constructor(id){
-    const g=this.g=SLOTS[id],u=this.u=SLOT_UI[id];this.id=id;this.nl=g.lines.length;
+    const g=this.g=SLOTS[id],u=this.u=SLOT_UI[id];this.id=id;this.nl=g.cost||g.lines.length;
     const n=S.slotBet[id];this.bi=Number.isInteger(n)&&n>=0&&n<g.lineBets.length?n:id==='comet'?1:0;
     const word=id==='blazing'?`<svg class="logo" viewBox="0 0 460 92" role="img" aria-label="Blazing 7s"><text x="190" y="72" text-anchor="middle" font-family="Bungee" font-size="66" textLength="350" lengthAdjust="spacingAndGlyphs" fill="url(#gFlame2)" stroke="#8e0012" stroke-width="12" stroke-linejoin="round" paint-order="stroke">BLAZING</text>${use('s-B',366,0,92)}</svg>`
       :id==='comet'?`<div class="logo txt script">Comet Strike</div>`:`<div class="logo txt block">Tropic <i>Pop</i></div>`;
@@ -922,9 +929,11 @@ class SlotMachine{
   }
   payHTML(){
     const g=this.g,L=this.line,s=c=>symHTML(c,this.u.set);
-    if(this.id==='tropic') return `<h3>Pays at this bet</h3><table class="ptab"><tr><th></th><th>3</th><th>4</th><th>5</th></tr>${Object.entries(g.pays).map(([k,p])=>`<tr><td>${s(k)}</td>${p.map(x=>`<td>${fmt(x*L)}</td>`).join('')}</tr>`).join('')}<tr><td>${s('S')}</td>${[3,4,5].map(n=>`<td>${fmt(g.scatterPay[n]*L*this.nl)}</td>`).join('')}</tr></table><p>${s('W')} stands in for any fruit.</p><p>${s('S')} Three anywhere start free spins.</p>`;
+    if(this.id==='tropic') return `<h3>Pays at this bet</h3><table class="ptab"><tr><th></th><th>3</th><th>4</th><th>5</th></tr>${Object.entries(g.pays).map(([k,p])=>`<tr><td>${s(k)}</td>${p.map(x=>`<td>${fmt(x*L)}</td>`).join('')}</tr>`).join('')}<tr><td>${s('S')}</td>${[3,4,5].map(n=>`<td>${fmt(g.scatterPay[n]*L*this.nl)}</td>`).join('')}</tr></table><p>Any position counts, on reels in a row from the left.</p><p>${s('W')} stands in for any fruit.</p><p>${s('S')} Three anywhere start free spins.</p>`;
     return `<h3>Pays at this bet</h3><ul>${this.u.rows.map(([syms,k,note])=>`<li><span class="ps">${[...syms].map(s).join('')}</span>${note?`<em>${note}</em>`:''}<b>${k==='JACKPOT'?'Jackpot':fmt(r2(g.pays[k]*L*this.boost(k)))}</b></li>`).join('')}</ul>`;
   }
+  linesHTML(){const g=this.g;if(g.ways)return '';const n=g.strips.length;if(this.nl<2)return '';
+    return `<h3>The ${this.nl} winning lines</h3><div class="linepics">${g.lines.map((l,i)=>`<svg viewBox="0 0 ${n*20} 60" role="img" aria-label="Line ${i+1}: ${l.map(r=>['top','middle','bottom'][r]).join(', ')}">${l.map((r,c)=>[0,1,2].map(q=>`<rect x="${c*20+1.5}" y="${q*20+1.5}" width="17" height="17" rx="3" fill="${q===r?LINE_COLORS[i]:'#ead9bd'}"/>`).join('')).join('')}<polyline points="${l.map((r,c)=>`${c*20+10},${r*20+10}`).join(' ')}" fill="none" stroke="#2b0710" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`).join('')}</div>`}
   say(t){$('.msg',this.v).textContent=t}
   press(){ if(this.busy){this.hurry=true;(this.anims||[]).forEach(a=>{try{a.finish()}catch(e){}});return} this.spin() }
   async spin(){
@@ -943,7 +952,7 @@ class SlotMachine{
     if(this.id==='tropic'){
       award=g.freeSpins[r.scatters]||0;
       if(free){free.n--;free.won=r2(free.won+win)}
-      if(award){S.free=S.free||{n:0,bet:line,won:0};S.free.n+=award}
+      if(award){S.free=S.free||{n:0,bet:line,won:0,lines:20};S.free.n+=award}
       if(S.free&&S.free.n<=0){total=S.free.won;S.free=null}
     }
     if(free&&this.id==='blazing'){free.n--;free.won=r2(free.won+win);if(free.n<=0){total=free.won;S.freeB=null}}
@@ -953,7 +962,7 @@ class SlotMachine{
     this.busy=false;this.win=r.win;
     if(win>0){
       this.showWins(r,sc);$('.winv',this.v).textContent=fmt(win);
-      this.say(jack?'Three Blazing 7s. You hit the jackpot!':r.wins.length>1?`${r.wins.length} winning lines pay ${fmt(win)}`:`You win ${fmt(win)}`);
+      this.say(jack?'Three Blazing 7s. You hit the jackpot!':g.ways&&r.wins.length?`${r.wins.reduce((a,w)=>a+w.ways,0)===1?'1 way':r.wins.reduce((a,w)=>a+w.ways,0)+' ways'} to win pays ${fmt(win)}`:r.wins.length>1?`${r.wins.length} winning lines pay ${fmt(win)}`:`You win ${fmt(win)}`);
       if(gold&&!jack)this.say(`Golden Hour pays you ${fmt(win)}`);
     }else this.say(free?'No win on that one.':'No win this time.');
     Wallet.reveal(all);this.jackShown=this.mysShown=0;
@@ -990,11 +999,13 @@ class SlotMachine{
   clearWins(){clearInterval(this.cyc);$('.lines',this.v).innerHTML='';$$('.cell',this.v).forEach(c=>c.classList.remove('hit','dim'))}
   showWins(r,sc){
     const g=this.g,cells=this.reels.map(R=>$$('.cell',R)),svg=$('.lines',this.v);
-    const groups=r.wins.map(w=>({cells:g.lines[w.line].map((row,c)=>[c,row]).filter(([c,row],i)=>i<w.cells&&(!w.only||w.only.includes(r.win[c][row]))),line:w.line}));
+    const pathsOf=at=>at.reduce((P,rows)=>P.flatMap(p=>rows.map(q=>[...p,q])),[[]]);
+    const groups=r.wins.map((w,i)=>w.at?{cells:w.at.flatMap((rows,c)=>rows.map(q=>[c,q])),line:-1,paths:pathsOf(w.at),color:LINE_COLORS[i]}:({cells:g.lines[w.line].map((row,c)=>[c,row]).filter(([c,row],i)=>i<w.cells&&(!w.only||w.only.includes(r.win[c][row]))),line:w.line}));
     if(sc)groups.push({cells:r.win.flatMap((w,c)=>w.map((x,row)=>x==='S'?[c,row]:null).filter(Boolean)),line:-1});
     const paint=list=>{
       cells.flat().forEach(c=>{c.classList.remove('hit');c.classList.add('dim')});svg.innerHTML='';
       list.forEach(q=>{q.cells.forEach(([c,row])=>{cells[c][row].classList.add('hit');cells[c][row].classList.remove('dim')});
+        (q.paths||[]).slice(0,12).forEach(P=>{const p=P.map((row,c)=>`${c*100+50},${row*100+50}`).join(' ');svg.insertAdjacentHTML('beforeend',`<polyline points="${p}" stroke="#fff" stroke-width="9"/><polyline points="${p}" stroke="${q.color}" stroke-width="5"/>`)});
         if(q.line>=0){const p=g.lines[q.line].map((row,c)=>`${c*100+50},${row*100+50}`);const f=g.lines[q.line],n=f.length;
           svg.insertAdjacentHTML('beforeend',`<polyline points="0,${f[0]*100+50} ${p.join(' ')} ${n*100},${f[n-1]*100+50}" stroke="#fff" stroke-width="9"/><polyline points="0,${f[0]*100+50} ${p.join(' ')} ${n*100},${f[n-1]*100+50}" stroke="${LINE_COLORS[q.line]}" stroke-width="5"/>`)}});
     };
@@ -1308,7 +1319,7 @@ const net=(stake,back)=>back>stake?`You win ${fmt(r2(back-stake))}.`:back===stak
 
 /* ===== Lobby, menus and start-up ===== */
 const TILES=[
-  ['blazing','Blazing 7s','Progressive jackpot','feature'],['tropic','Tropic Pop','5 reels, free spins'],['comet','Comet Strike','Wild multipliers'],
+  ['blazing','Blazing 7s','Progressive jackpot','feature'],['tropic','Tropic Pop','243 ways, free spins'],['comet','Comet Strike','Wild multipliers'],
   ['blackjack','Blackjack','Pays 3 to 2'],['roulette','Roulette','0 and 00 wheel'],['craps','Craps','Pass Line, odds, hardways'],
   ['baccarat','Baccarat','Player, Banker or Tie'],['threecard','Three Card Poker','Pair Plus to 40 to 1'],['poker','Jacks or Better','Full-pay video poker']];
 $('#tiles').innerHTML=`<section id="events" aria-label="Events"></section><button id="wheelcard" class="ecard"></button><section id="chcard" class="ecard" aria-label="Daily challenges"></section><div id="myscard" class="ecard"><h2>Mystery jackpot</h2><b class="mv"></b><p>Can drop on any slot spin, win or lose.</p></div>`+TILES.map(([id,n,s,c=''])=>`<a class="tile t-${id} ${c}" href="#${id}"><span class="art">${TILE_ART[id]()}</span><span class="tn"><strong>${n}</strong><small>${s}</small></span>${id==='blazing'?`<span class="tj">Jackpot <b></b></span>`:''}</a>`).join('');
@@ -1364,7 +1375,7 @@ function lobbyJackpot(){const b=$('.tj b');b.textContent=fmt(r2(S.jackpot*20))}
 function route(){const id=location.hash.slice(1)||'lobby';if(id!==current||!route.done){route.done=true;show(id);lobbyEvents();if(current==='lobby')lobbyJackpot();syncTrays()}}
 addEventListener('hashchange',route);
 $('#lobbybtn').onclick=()=>{location.hash='lobby'};
-$('#rulesbtn').onclick=()=>{const o=Views[current];if(!o)return;$('#rules h2').textContent=o.title;$('#rules .body').innerHTML=(Machines[current]?`<div class="pays indialog">${Machines[current].payHTML()}</div>`:'')+o.rules;$('#rules').showModal();$('#rules').scrollTop=0};
+$('#rulesbtn').onclick=()=>{const o=Views[current];if(!o)return;$('#rules h2').textContent=o.title;$('#rules .body').innerHTML=(Machines[current]?`<div class="pays indialog">${Machines[current].payHTML()}</div>`:'')+o.rules+(Machines[current]?Machines[current].linesHTML():'');$('#rules').showModal();$('#rules').scrollTop=0};
 const paintSound=()=>{const b=$('#soundbtn');b.setAttribute('aria-pressed',S.sound);b.setAttribute('aria-label',S.sound?'Turn sound off':'Turn sound on');b.classList.toggle('muted',!S.sound)};
 $('#soundbtn').onclick=()=>{S.sound=!S.sound;save();paintSound();Snd.wake();Snd.click()};
 $('#cashbtn').onclick=()=>{$('#best').textContent=S.best?`Biggest single win so far: ${fmt(S.best)}.`:'';$('#saved').textContent=storageOK&&location.protocol!=='content:'?'Your balance is saved in this browser on this device. Clearing the browser’s site data erases it.':storageOK?'Your balance is saved in this browser, but phones sometimes forget it when the game is opened straight from the Downloads folder. A web link is the reliable way to play on a phone.':'This browser is blocking saved data, so your balance will reset when you close the page.';$('#bank').showModal()};

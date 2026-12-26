@@ -80,6 +80,7 @@ body:not([data-view=lobby]) .brand{display:none}
 .ev strong{display:block;font:400 22px/1.15 var(--sign)}.ev em{font-style:normal;white-space:nowrap}.ev time{font-variant-numeric:tabular-nums;font-weight:800}
 .ev .btn{display:inline-flex;align-items:center;text-decoration:none;flex:none}
 .ev-golden{background:linear-gradient(90deg,#8a1f9c,#e0267a 45%,#f0561a)}.ev-friday{background:#1746d8}.ev-sevens{background:#c4001f}
+.ev-refills time{white-space:nowrap}#brokeleft,#refillcount{text-wrap:balance}.ev-refills{background:var(--wine)}.ev-refills strong{color:var(--lemon)}
 .ev.on{border:4px solid var(--lemon)}.ev-golden strong,.ev-sevens strong,.ev-friday strong{color:var(--lemon)}
 .ev.next{background:var(--ink);justify-content:center;gap:6px 34px;flex-wrap:wrap;padding:10px 18px;font-size:18px}.ev.next b{color:var(--lemon)}
 .ecard{border-radius:18px;border:5px solid var(--gold);background:var(--wine);padding:14px 16px;text-align:left;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -265,6 +266,10 @@ body:not([data-view=lobby]) .brand{display:none}
 dialog{margin:auto;width:min(520px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:26px;border:6px solid var(--gold);border-radius:22px;background:var(--cream);color:var(--ink);font-size:18px}dialog::backdrop{background:#2b0710cc}
 dialog h2{font:400 27px/1.1 var(--sign);color:#b8062a;margin-bottom:12px;text-wrap:balance}dialog p,dialog ul{margin-bottom:12px}dialog .body ul:not(.pays ul){padding-left:20px}dialog li{margin-bottom:5px}dialog .btn{margin:6px 8px 6px 0}.btn.quiet{background:none;box-shadow:none;font:800 17px/1 var(--text);text-decoration:underline;padding:0 8px}.btn.quiet:hover{background:#0001!important}
 
+#brokeleft,#refillcount{font:400 18px/1.25 var(--sign)}#brokeleft{font-variant-numeric:tabular-nums}
+.refills{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:#0001}.refills p{margin:0}.refills p>*{display:block}#refillpips{display:flex;gap:5px;flex:none}
+#refillpips i{width:26px;height:26px;border-radius:50%;border:3px dashed #b59a7a}#refillpips .on{border:5px dashed #fff;background:#e3122f;box-shadow:0 0 0 2px #8a0a1c}
+#reset{height:auto;min-height:50px;white-space:normal;line-height:1.2;text-align:left}#reset:disabled{color:#6b4a50;text-decoration:none}
 @media(max-width:1080px){.slot aside.pays{display:none}}
 @media(max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}.tile{min-height:180px}.feature{min-height:340px}}
 @media(max-width:760px){
@@ -324,8 +329,8 @@ dialog h2{font:400 27px/1.1 var(--sign);color:#b8062a;margin-bottom:12px;text-wr
 <div id="bigwin" role="status" hidden><div class="bw-rays" aria-hidden="true"></div><div class="bw-in bulbs"><div class="bw-title"></div><div class="bw-amt"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="rules" aria-labelledby="rh"><h2 id="rh"></h2><div class="body"></div><button class="btn close">Got it</button></dialog>
-<dialog id="bank" aria-labelledby="bh"><h2 id="bh">Your bankroll</h2><p id="saved"></p><p id="best"></p><button class="btn close">Keep playing</button><button class="btn quiet" id="reset">Start over with $1,000</button></dialog>
-<dialog id="broke" aria-labelledby="kh"><h2 id="kh">You are out of chips</h2><p>The house has another $1,000 for you.</p><button class="btn" id="comp">Take $1,000</button></dialog>
+<dialog id="bank" aria-labelledby="bh"><h2 id="bh">Your bankroll</h2><p id="saved"></p><p id="best"></p><div class="refills"><span id="refillpips" aria-hidden="true"></span><p><b id="refillcount"></b><span id="refillwait"></span></p></div><button class="btn close">Keep playing</button><button class="btn quiet" id="reset">Start over with $1,000</button></dialog>
+<dialog id="broke" aria-labelledby="kh"><h2 id="kh">You are out of chips</h2><p id="brokemsg"></p><p id="brokeleft"></p><button class="btn" id="comp">Take $1,000</button><button class="btn" id="brokewheel" hidden>Spin the wheel</button><button class="btn" id="brokelobby" hidden>Back to lobby</button></dialog>
 <script>
 "use strict";
 /* ===== Game maths: random numbers, reel strips, paytables and hand rankings. No screen code in here. ===== */
@@ -556,8 +561,10 @@ function animate(node,frames,opt){ // resolves even if the browser pauses the an
 
 /* ----- Saved state (kept in this browser with localStorage) ----- */
 const START=1000, KEY='lucky-comet-casino-v1'; // first working name; unchanged so saved balances carry over
+/* The free $1,000 for a player who runs out. Change the number per day or its name here. */
+const REFILL={perDay:3,one:'House Gift',many:'House Gifts'};
 let storageOK=true;
-const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,jackpotAt:Date.now(),free:null,slotBet:{},plinkoBet:10,best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},mystery:EVENTS.mystery.seed});
+const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,jackpotAt:Date.now(),free:null,slotBet:{},plinkoBet:10,best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},refills:{day:'',used:0},mystery:EVENTS.mystery.seed});
 function load(){
   const d=fresh();
   try{
@@ -572,6 +579,7 @@ function load(){
   if(!PLINKO.bets.includes(d.plinkoBet)) d.plinkoBet=10;
   if(!Number.isFinite(d.mystery)||d.mystery<EVENTS.mystery.seed) d.mystery=EVENTS.mystery.seed;
   if(!d.wheel||typeof d.wheel!=='object'||!Number.isInteger(d.wheel.extra)||d.wheel.extra<0) d.wheel={day:'',extra:0};
+  if(!d.refills||typeof d.refills!=='object'||!Number.isInteger(d.refills.used)||d.refills.used<0) d.refills={day:'',used:0};
   if(!d.daily||!Array.isArray(d.daily.ids)||!Array.isArray(d.daily.paid)||!Array.isArray(d.daily.tables)||!d.daily.prog) d.daily=null;
   if(d.freeB&&!(d.freeB.n>0&&d.freeB.bet>0)) d.freeB=null;
   if(d.free&&!(d.free.n>0&&d.free.bet>=0)) d.free=null;
@@ -619,7 +627,8 @@ const Wallet={
     this.raf=requestAnimationFrame(step);
   },
   checkBroke(){
-    if(this.available<1&&S.atRisk===0&&this.pending===0&&!S.free&&!S.freeB&&!$('#broke').open) setTimeout(()=>{if(this.available<1&&S.atRisk===0&&!$('#broke').open)$('#broke').showModal()},900);
+    if(!Refills.left()&&current==='lobby')return; // the lobby banner already says so
+    if(this.available<1&&S.atRisk===0&&this.pending===0&&!S.free&&!S.freeB&&!$('#broke').open) setTimeout(()=>{if(this.available<1&&S.atRisk===0&&!$('#broke').open){Refills.paint();$('#broke').showModal()}},900);
   }
 };
 
@@ -949,6 +958,24 @@ const Ev={
     c.sort((a,b)=>a[0]-b[0]);const first=c[0];
     const special=c.find(x=>x[1]!=='Golden Hour');
     return first[1]==='Golden Hour'?[first,special]:[first,c.find(x=>x[1]==='Golden Hour')];
+  }
+};
+/* Refills: $1,000 for a player who runs out, a few times a day. The count starts again at midnight. */
+const Refills={
+  left(){return S.refills.day===dayKey()?Math.max(0,REFILL.perDay-S.refills.used):REFILL.perDay},
+  use(){if(!this.left())return false;const k=dayKey();if(S.refills.day!==k)S.refills={day:k,used:0};S.refills.used++;return true},
+  count(n=this.left()){return `${n||'No'} ${n===1?REFILL.one:REFILL.many} remaining today`},
+  wait(d=new Date()){return countdown(at(d,0,1)-d)},
+  resetCosts(){return r2(Wallet.available+S.atRisk)<START}, // starting over with less than $1,000 is a way to get money, so it uses one too
+  paint(){ // the out-of-chips and bankroll windows
+    const n=this.left(),put=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t},wheel=!n&&Ev.spinsLeft()>0;
+    put('#brokemsg',n?`Would you like a ${REFILL.one} of ${fmt(START)}?`:`You have used all ${REFILL.perDay} ${REFILL.many} for today.${wheel?' You still have a free spin on the bonus wheel.':''}`);
+    put('#brokeleft',n?`${this.count(n)}.`:`${REFILL.perDay} more in ${this.wait()}`);
+    $('#comp').hidden=!n;$('#brokewheel').hidden=!wheel;$('#brokelobby').hidden=!!n;
+    put('#refillcount',this.count(n));put('#refillwait',n===REFILL.perDay?'Yours if you run out of chips.':`Back to ${REFILL.perDay} in ${this.wait()}`);
+    const pips=Array.from({length:REFILL.perDay},(_,i)=>i<n?'<i class="on"></i>':'<i></i>').join('');if($('#refillpips').innerHTML!==pips)$('#refillpips').innerHTML=pips;
+    const b=$('#reset'),cost=this.resetCosts();b.disabled=cost&&!n;
+    if(!b.dataset.sure)put('#reset',!cost?`Start over with ${fmt(START)}`:n?`Start over with ${fmt(START)} (uses a ${REFILL.one})`:`Start over needs a ${REFILL.one}`);
   }
 };
 function countdown(ms){const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),z=x=>String(x).padStart(2,'0');return d?`${d}d ${h}h`:h?`${h}h ${z(m)}m`:`${m}:${z(s%60)}`}
@@ -1553,7 +1580,9 @@ function lobbyEvents(){
   if(lastLive!==null&&ids!==lastLive){const n=live.find(e=>!lastLive.split(',').includes(e.id));if(n){toast(`${n.name} has started. ${n.text}`,5000);Snd.win(3)}Object.values(Machines).forEach(m=>{if(!m.busy)m.sync()})}
   lastLive=ids;
   if(current!=='lobby')return;
-  const html=(live.length?live.map(e=>`<div class="ev on ev-${e.id}"><div><strong>${e.name}</strong><span>${e.text} <em>Ends in <time>${countdown(e.end-d)}</time></em></span></div>${e.go?`<a class="btn small" href="#${e.go}">${e.cta}</a>`:''}</div>`).join(''):'')
+  const out=!Refills.left(),spin=out&&Wallet.available<1&&Ev.spinsLeft();
+  const html=(out?`<div class="ev on ev-refills"><div><strong>${Refills.count(0)}</strong><span>${REFILL.perDay} more at midnight, in <time>${Refills.wait(d)}</time></span></div>${spin?'<a class="btn small" href="#wheel">Spin the wheel</a>':''}</div>`:'')
+    +(live.length?live.map(e=>`<div class="ev on ev-${e.id}"><div><strong>${e.name}</strong><span>${e.text} <em>Ends in <time>${countdown(e.end-d)}</time></em></span></div>${e.go?`<a class="btn small" href="#${e.go}">${e.cta}</a>`:''}</div>`).join(''):'')
     +`<div class="ev next">${Ev.next(d).filter(Boolean).map(([t,n])=>`<span><b>${n}</b> in <time>${countdown(t-d)}</time></span>`).join('')}</div>`;
   const E=$('#events'),shape=html.replace(/<time>.*?<\/time>/g,'<time></time>');
   if(E.dataset.shape!==shape){E.dataset.shape=shape;E.innerHTML=html}else{const t=el(`<div>${html}</div>`);$$('time',E).forEach((n,i)=>{const x=$$('time',t)[i].textContent;if(n.textContent!==x)n.textContent=x})}
@@ -1585,7 +1614,8 @@ async function wheelSpin(){
   wheelBusy=false;wheelSync();$('.msg',v).textContent=`You won ${fmt(win)}.${Ev.spinsLeft()?` ${Ev.spinsLeft()} more ${Ev.spinsLeft()===1?'spin':'spins'} ready.`:' Come back tomorrow for another spin.'}`;
 }
 $('#view-wheel .deal').onclick=wheelSpin;$('#wheelcard').onclick=()=>{location.hash='wheel'};
-setInterval(()=>{lobbyEvents();if(current==='wheel')wheelSync2()},1000);
+setInterval(()=>{lobbyEvents();if(current==='wheel')wheelSync2();if($('#broke').open||$('#bank').open)Refills.paint()},1000);
+let refillDay=dayKey();setInterval(()=>{if(refillDay!==dayKey()){refillDay=dayKey();Wallet.checkBroke()}},1000); // new refills at midnight for a player who is waiting
 function wheelSync2(){const b=$('#view-wheel .deal');if(!wheelBusy&&b.disabled&&Ev.spinsLeft())wheelSync()}
 
 function lobbyJackpot(){const b=$('.tj b');b.textContent=meter(S.jackpot*20)}
@@ -1607,12 +1637,14 @@ $('#lobbybtn').onclick=()=>{location.hash='lobby'};
 $('#rulesbtn').onclick=()=>{const o=Views[current];if(!o)return;$('#rules h2').textContent=o.title;$('#rules .body').innerHTML=(Machines[current]?`<div class="pays indialog">${Machines[current].payHTML()}</div>`:'')+o.rules;$('#rules').showModal();$('#rules').scrollTop=0};
 const paintSound=()=>{const b=$('#soundbtn');b.setAttribute('aria-pressed',S.sound);b.setAttribute('aria-label',S.sound?'Turn sound off':'Turn sound on');b.classList.toggle('muted',!S.sound)};
 $('#soundbtn').onclick=()=>{S.sound=!S.sound;save();paintSound();Snd.wake();Snd.click()};
-$('#cashbtn').onclick=()=>{$('#best').textContent=(Wallet.brief(Wallet.available)?`You have ${fmt(Wallet.available)}. `:'')+(S.best?`Biggest single win so far: ${fmt(S.best)}.`:'');$('#saved').textContent=storageOK&&location.protocol!=='content:'?'Your balance is saved in this browser on this device. Clearing the browser’s site data erases it.':storageOK?'Your balance is saved in this browser, but phones sometimes forget it when the game is opened straight from the Downloads folder. A web link is the reliable way to play on a phone.':'This browser is blocking saved data, so your balance will reset when you close the page.';$('#bank').showModal()};
+$('#cashbtn').onclick=()=>{$('#best').textContent=(Wallet.brief(Wallet.available)?`You have ${fmt(Wallet.available)}. `:'')+(S.best?`Biggest single win so far: ${fmt(S.best)}.`:'');$('#saved').textContent=storageOK&&location.protocol!=='content:'?'Your balance is saved in this browser on this device. Clearing the browser’s site data erases it.':storageOK?'Your balance is saved in this browser, but phones sometimes forget it when the game is opened straight from the Downloads folder. A web link is the reliable way to play on a phone.':'This browser is blocking saved data, so your balance will reset when you close the page.';Refills.paint();$('#bank').showModal()};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='broke'||e.target.closest('.close'))d.close()}));
-$('#broke').addEventListener('cancel',e=>e.preventDefault());
-$('#comp').onclick=()=>{$('#broke').close();S.balance=r2(S.balance+START);save();Wallet.render();Snd.win(4);Fx.coins(60,$('#cashbtn'))};
-$('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to start over';setTimeout(()=>{delete b.dataset.sure;b.textContent='Start over with $1,000'},3500);return}
-  const k=S;S=fresh();for(const f of ['sound','wheel','daily','friday'])S[f]=k[f];save();window.__resetting=true;location.reload()};
+$('#broke').addEventListener('cancel',e=>{if(Refills.left())e.preventDefault()});
+$('#brokelobby').onclick=()=>{$('#broke').close();location.hash='lobby'};$('#brokewheel').onclick=()=>{$('#broke').close();location.hash='wheel'};
+$('#comp').onclick=()=>{if(!Refills.use()){Refills.paint();return}$('#broke').close();S.balance=r2(S.balance+START);save();Wallet.render();lobbyEvents();toast(`${fmt(START)} added. ${Refills.count()}.`);Snd.win(4);Fx.coins(60,$('#cashbtn'))};
+$('#reset').onclick=()=>{const b=$('#reset');if(Refills.resetCosts()&&!Refills.left()){Refills.paint();return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to start over';setTimeout(()=>{delete b.dataset.sure;Refills.paint()},3500);return}
+  if(Refills.resetCosts())Refills.use();
+  const k=S;S=fresh();for(const f of ['sound','refills','wheel','daily','friday'])S[f]=k[f];save();window.__resetting=true;location.reload()};
 
 addEventListener('pointerdown',()=>Snd.wake(),{passive:true});addEventListener('keydown',()=>Snd.wake());
 addEventListener('keydown',e=>{
@@ -1621,7 +1653,7 @@ addEventListener('keydown',e=>{
   const f=o.keys&&o.keys[e.key.toLowerCase()];if(f)f();
 });
 // keep two open tabs in step
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=load();Wallet.render();Object.values(Machines).forEach(m=>{if(!m.busy)m.sync()})}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=load();Wallet.render();if(Wallet.available>=1&&$('#broke').open)$('#broke').close();Object.values(Machines).forEach(m=>{if(!m.busy)m.sync()})}});
 
 // chips left on a table when the page was closed go back to the balance
 if(S.atRisk>0){const a=S.atRisk;S.balance=r2(S.balance+a);S.atRisk=0;save();setTimeout(()=>toast(`Welcome back. Your unfinished bets (${fmt(a)}) are back in your balance.`),500)}

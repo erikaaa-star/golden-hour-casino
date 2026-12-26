@@ -224,6 +224,33 @@ body:not([data-view=lobby]) .brand{display:none}
 .props .spot{background:var(--orange);color:var(--ink)}.props .spot:hover{background:var(--gold)}.props .won{background:var(--lemon)}.props .sl{font-size:15px}
 .spot .onspot{left:auto;top:auto;right:-7px;bottom:-9px;translate:none;--cs:40px}.spot.circle .onspot{right:-3px;bottom:-3px}.spot.wide .onspot{right:8px;bottom:50%;translate:0 50%}
 
+/* plinko */
+.pk{position:relative;isolation:isolate;overflow:clip;background:#5c1240}.pk-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.pk .stage{gap:8px}.pkboard{--u:calc(min(97vw,(100dvh - 296px)*1.060,720px)/10);width:calc(var(--u)*10)}
+.pkboard canvas{display:block;width:100%;aspect-ratio:10/8.350}
+.pkslots{display:grid;grid-template-columns:repeat(9,1fr);margin:0 5%}
+.pkslots i{margin:0 calc(var(--u)*.080);height:calc(var(--u)*.980);padding-bottom:calc(var(--u)*.180);border-radius:calc(var(--u)*.200);display:grid;place-items:center;font:400 calc(var(--u)*.285)/1 var(--sign);color:#fff;background:var(--k);box-shadow:inset 0 calc(var(--u)*-.220) 0 var(--k2)}
+.pkslots i.dark,.pkhist i.dark{color:var(--ink)}
+.pkhist{display:flex;gap:6px;justify-content:center;height:32px;overflow:hidden}.pkhist i{font:400 15px/32px var(--sign);width:56px;text-align:center;border-radius:8px;background:var(--k)}.pkhist i:first-child{animation:pop .25s}
+.pk .betctl b{font:400 21px/1.2 var(--sign);min-width:5ch}.pk .dock .meter span{text-align:center}.pk .go{min-width:170px}
+
+/* Erika's magic coin */
+.mc{overflow:clip;background:radial-gradient(circle at 50% 36%,#ff9ad5,#e23fb4 34%,#7a22c9 78%)}.mc .stage{position:relative;gap:12px}
+.mcair{position:relative;--z:clamp(120px,min((100dvh - 390px)*.750,64vw),340px);width:min(760px,96vw);display:grid;place-items:center;padding:calc(var(--z)*.140) 0 calc(var(--z)*.180);perspective:1400px}
+.mcair::after{content:"";position:absolute;bottom:calc(var(--z)*.050);width:calc(var(--z)*.700);height:calc(var(--z)*.090);border-radius:50%;background:#3a0a6a66}
+.mcstars{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mcstars path{animation:twinkle 3.600s infinite ease-in-out}@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.mccoin{position:relative;width:var(--z);height:var(--z);transform-style:preserve-3d;z-index:1}.mccoin>*{position:absolute;inset:0;border-radius:50%}
+.mccoin svg{width:100%;height:100%;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mccoin .mch{transform:translateZ(calc(var(--z)*.030))}.mccoin .mct{transform:rotateX(180deg) translateZ(calc(var(--z)*.030))}
+.mccoin u{background:#c97a00;transform:translateZ(calc(var(--z)*var(--i)*.010))}.mccoin u:nth-child(odd){background:#ffd95a}
+.mcpick{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(8px,3vw,24px);align-items:center;width:min(560px,100%);padding:0 6px}
+.mcpick .side{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:18px;background:var(--gold);color:var(--ink);font:400 18px/1 var(--sign);box-shadow:0 5px 0 #a35b00;transition:transform .08s,box-shadow .08s}
+.mcpick .side svg{width:54px;height:54px}.mcpick .side:hover:not(:disabled){background:var(--lemon)}.mcpick .side:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #a35b00}
+.mcpick .side:disabled{background:#5a1a8c;color:#e9c9ff;box-shadow:0 5px 0 #38105a}.mcpick .side:disabled svg{opacity:.55}.mcpick .side.picked{background:#fff;color:var(--ink);box-shadow:0 0 0 5px var(--lemon)}.mcpick .side.picked svg{opacity:1}
+.mc .acts{min-height:55px}.mc .hist{margin:0;min-height:28px}.mc .hist svg{width:28px;height:28px}
+.t-plinko{--c:#6b1449;--e:#f0a3d2}.t-coin{--c:radial-gradient(circle at 50% 40%,#ff9ad5,#c832b8 55%,#7a22c9);--e:#ffd6f1}
+@media(min-width:901px){.pair{grid-column:span 2}}
+
 /* overlays */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 #bigwin{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#2b0710b8;overflow:hidden;cursor:pointer}
@@ -250,7 +277,9 @@ dialog h2{font:400 27px/1.1 var(--sign);color:#b8062a;margin-bottom:12px;text-wr
 @media(max-width:900px){#events{order:-4}.feature{order:-3}#wheelcard,#myscard{order:-2}#chcard{order:-1;grid-column:1/-1}}
 @media(max-width:480px){.ev{padding:10px 14px;gap:10px}.ev strong{font-size:18px}.ev.next{font-size:16px;padding:8px 10px}.ecard{padding:12px}.ecard h2,.wt strong{font-size:16px}#wheelcard svg{width:92px}.evbar{font-size:15px}.tags i{font-size:14px;padding:4px 6px}.slot .cab .msg{min-height:26px;margin:6px 0 2px;font-size:16px}
 .tn strong{font-size:16px}.tn small{font-size:15px;line-height:1.15;display:block;margin-top:2px}#tiles{gap:12px}.tile{min-height:168px}.brand{font-size:27px}#top{gap:7px}.tbtn{padding:0 11px}#cashbtn{padding:0 12px}#cashbtn small{display:none}#balance{font-size:17px}#where{font-size:14px;white-space:normal;line-height:1.1}#lobbybtn span{display:none}.logo.block{font-size:23px}.logo.script{font-size:33px}.feature{min-height:300px}.tj b{font-size:19px}}
-@media(max-width:760px) and (max-height:740px){.slot .machine{--h:min(40dvh,430px)}.panel{row-gap:8px}.slot .cab{padding:22px 20px}.topper{margin-bottom:8px}.spin{width:84px;height:84px}}
+@media(max-width:760px){.mcair{--z:clamp(120px,min((100dvh - 455px)*.750,64vw),340px)}}
+@media(max-width:760px) and (max-height:740px){.mc .stage{gap:6px}.mcair{padding-top:0}.slot .machine{--h:min(40dvh,430px)}.panel{row-gap:8px}.slot .cab{padding:22px 20px}.topper{margin-bottom:8px}.spin{width:84px;height:84px}}
+@media(max-width:480px){.pk .dock{flex-wrap:nowrap;gap:12px}.pk .go{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.bulbs::after{opacity:1}}
 
 </style>
@@ -490,6 +519,19 @@ function crapsResolve(bets,point,d1,d2){
   return {total:t,left,events,next};
 }
 
+/* ----- Plinko and Erika's magic coin ----- */
+const PLINKO={
+  rows:8,                                    // pegs per row: 3 at the top, 10 at the bottom
+  pays:[5.6,2.1,1.1,1,.5,1,1.1,2.1,5.6],     // pays back this many times the bet. Average payback 98.98%
+  bets:[1,2,5,10,25,50,100,250,500,1000,2500,5000],
+  colors:{5.6:['#e5231b','#9c140f'],2.1:['#e8413c','#a12a27'],1.1:['#e8622f','#a34420'],1:['#e8892f','#a3601f'],.5:['#f8cb3c','#ab8c2a']}
+};
+function plinkoDrop(){ // one fair left or right bounce on each row; the slot is the number of rights
+  const path=Array.from({length:PLINKO.rows},()=>rand(2));
+  return {path,slot:path.reduce((a,x)=>a+x,0)};
+}
+const COIN={returns:2}; // a win returns this many times the bet, stake included: $10 returns $20
+
 /* ===== Helpers, saved wallet, sound and celebration effects ===== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
@@ -498,7 +540,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pace=ms=>sleep(calm()?ms*.35:ms);
 const fmt=n=>'$'+n.toLocaleString('en-US',Number.isInteger(r2(n))?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
 const meter=n=>'$'+r2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); // always shows cents, so a climbing number keeps its width
-const short=n=>n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'k':String(r2(n));
+const short=n=>n>=1e9?+(n/1e9).toFixed(1)+'B':n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'k':String(n>=1e3?Math.floor(n):r2(n));
 function animate(node,frames,opt){ // resolves even if the browser pauses the animation
   const a=node.animate(frames,opt);
   a.ended=Promise.race([a.finished.catch(()=>{}),sleep((opt.duration||0)+(opt.delay||0)+400)]);
@@ -508,7 +550,7 @@ function animate(node,frames,opt){ // resolves even if the browser pauses the an
 /* ----- Saved state (kept in this browser with localStorage) ----- */
 const START=1000, KEY='lucky-comet-casino-v1'; // first working name; unchanged so saved balances carry over
 let storageOK=true;
-const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,jackpotAt:Date.now(),free:null,slotBet:{},best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},mystery:EVENTS.mystery.seed});
+const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,jackpotAt:Date.now(),free:null,slotBet:{},plinkoBet:10,best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},mystery:EVENTS.mystery.seed});
 function load(){
   const d=fresh();
   try{
@@ -520,6 +562,7 @@ function load(){
   d.jackpot=Math.min(d.jackpot,SLOTS.blazing.jackpotMax);
   if(!Number.isFinite(d.jackpotAt)) d.jackpotAt=Date.now();
   if(!d.slotBet||typeof d.slotBet!=='object') d.slotBet={};
+  if(!PLINKO.bets.includes(d.plinkoBet)) d.plinkoBet=10;
   if(!Number.isFinite(d.mystery)||d.mystery<EVENTS.mystery.seed) d.mystery=EVENTS.mystery.seed;
   if(!d.wheel||typeof d.wheel!=='object'||!Number.isInteger(d.wheel.extra)||d.wheel.extra<0) d.wheel={day:'',extra:0};
   if(!d.daily||!Array.isArray(d.daily.ids)||!Array.isArray(d.daily.paid)||!Array.isArray(d.daily.tables)||!d.daily.prog) d.daily=null;
@@ -550,13 +593,15 @@ const Wallet={
   reveal(back){this.pending=Math.max(0,r2(this.pending-back));this.render();this.checkBroke()},
   refund(a){this.settle(a,a)},
   shown:null,
+  brief:n=>innerWidth<480&&n>=1e6, // the phone header has room for about six digits
+  label(n){return this.brief(n)?(n>=1e9?`$${(n/1e9).toFixed(2)}B`:`$${(n/1e6).toFixed(2)}M`):fmt(n)},
   render(){
     const n=$('#balance'); if(!n)return; const to=this.available, from=this.shown;
     this.shown=to; cancelAnimationFrame(this.raf);
-    if(from===null||to<=from||calm()){n.textContent=fmt(to);return}
+    if(from===null||to<=from||calm()){n.textContent=this.label(to);return}
     n.parentElement.classList.remove('bump');void n.offsetWidth;n.parentElement.classList.add('bump');
     const t0=performance.now(),D=Math.min(1200,300+(to-from)*2);
-    const step=t=>{const p=Math.min(1,(t-t0)/D);n.textContent=fmt(p<1?Math.floor(from+(to-from)*p):to);if(p<1)this.raf=requestAnimationFrame(step)};
+    const step=t=>{const p=Math.min(1,(t-t0)/D);n.textContent=this.label(p<1?Math.floor(from+(to-from)*p):to);if(p<1)this.raf=requestAnimationFrame(step)};
     this.raf=requestAnimationFrame(step);
   },
   checkBroke(){
@@ -714,6 +759,25 @@ function gameView(id,o,body,dock){
   $('#views').append(v);addGame(id,o);return v;
 }
 
+/* The two sides of Erika's magic coin, on a 200 by 200 grid centred on 0,0 */
+const COIN_SIDES=(()=>{
+  const E='M-14.2 52Q-26.8 52 -35 48.5Q-43.2 45 -47.1 39.2Q-51.1 33.5 -51.1 27.1Q-51.1 19.8 -47.3 13.9Q-43.6 7.9 -37.4 3.5Q-31.3 -0.9 -23.9 -3.4Q-16.5 -6 -9.3 -6.3Q-15.6 -8.6 -19.6 -12.7Q-23.5 -16.8 -23.5 -21.6Q-23.5 -26.6 -20.4 -31.2Q-17.3 -35.7 -12.1 -39.5Q-6.9 -43.4 -0.2 -46.2Q6.4 -49 13.5 -50.5Q20.7 -52 27.4 -52Q38.2 -52 44.6 -48.4Q51.1 -44.7 51.1 -39Q51.1 -33.8 45.4 -28.7Q39.8 -23.6 29.8 -21.4Q27.9 -21 27.3 -21Q25.9 -21 25.9 -22.1Q25.9 -22.5 26.4 -22.7Q26.8 -22.8 28.2 -23.3Q35.4 -25.8 39.7 -30.2Q43.9 -34.6 43.9 -39.6Q43.9 -43.9 39.9 -46.5Q35.8 -49.1 27.6 -49.1Q20.4 -49.1 12.9 -47Q5.5 -45 -0.7 -41.2Q-6.9 -37.4 -10.6 -32.6Q-14.4 -27.7 -14.4 -22Q-14.4 -17.9 -12 -15.3Q-9.5 -12.8 -5.8 -11.2Q-2 -9.7 2.1 -8.8Q6.1 -7.9 9.5 -6.8Q10.8 -6.4 11.1 -5.8Q11.5 -5.2 11.5 -4.6Q11.5 -3 9.7 -1.9Q8 -0.9 4.8 -0.9Q2.9 -0.9 0.5 -0.9Q-1.9 -1 -4.6 -1Q-8.3 -1 -12.5 -0.6Q-16.7 -0.2 -21.7 1.3Q-28 3.3 -32.7 7.4Q-37.4 11.5 -39.9 16.5Q-42.5 21.5 -42.5 26.4Q-42.5 32.7 -39.5 37.8Q-36.6 42.9 -30.3 45.9Q-24 48.8 -13.7 48.8Q-4.2 48.8 4.7 46.4Q13.5 44 21.1 40.2Q28.6 36.3 34 32.2Q38.3 28.7 41.1 25Q43.8 21.4 43.8 18.7Q43.8 15.3 39.1 14.6Q37.8 14.5 37.8 13.9Q37.8 12.9 39.5 12.9Q43.1 12.9 45.8 15.2Q48.5 17.6 48.5 21.1Q48.5 28.1 38.7 35.7Q32.7 40.5 24.2 44.1Q15.6 47.7 5.7 49.9Q-4.2 52 -14.2 52Z'; // the letter E as a drawn outline (from the open-licensed font Great Vibes)
+  const beads=c=>Array.from({length:36},(_,i)=>`<circle cx="${(86*Math.cos(i*Math.PI/18)).toFixed(1)}" cy="${(86*Math.sin(i*Math.PI/18)).toFixed(1)}" r="3.200" fill="${c}"/>`).join('');
+  const spark=(x,y,s,c)=>`<path d="M0 -10Q1.500 -1.500 10 0Q1.500 1.500 0 10Q-1.500 1.500 -10 0Q-1.500 -1.500 0 -10Z" transform="translate(${x} ${y}) scale(${s})" fill="${c}"/>`;
+  const rim='<circle r="99" fill="#a85a00"/><circle r="96" fill="url(#gCoinRim)"/>';
+  return {
+    heads:`${rim}<circle r="76" fill="#c97a00"/><circle cy="1.500" r="73.500" fill="url(#gCoin)"/>${beads('#fff6c9')}
+      <path d="M-56 -30A64 64 0 0 1 -18 -61" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+      <ellipse cx="-44" cy="16" rx="13" ry="9" fill="#ff6f91" opacity=".85"/><ellipse cx="44" cy="16" rx="13" ry="9" fill="#ff6f91" opacity=".85"/>
+      <ellipse cx="-25" cy="-13" rx="10.500" ry="15" fill="#4a1a00"/><circle cx="-21.500" cy="-19" r="4.500" fill="#fff"/><circle cx="-28" cy="-7" r="2.300" fill="#fff"/>
+      <g fill="none" stroke="#4a1a00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 -8Q26 -22 40 -9"/><path d="M39 -10L47 -15M34 -15L40 -22" stroke-width="5"/><path d="M-37 -38Q-27 -45 -16 -40" stroke-width="5"/></g>
+      <path d="M-23 18Q0 28 25 16Q22 46 1 47Q-19 46 -23 18Z" fill="#7a1020" stroke="#4a1a00" stroke-width="6" stroke-linejoin="round"/><path d="M-11 40Q0 27 14 38Q8 45 1 45Q-6 45 -11 40Z" fill="#ff7d92"/>`,
+    tails:`${rim}<circle r="76" fill="#6b0f63"/><circle cy="1.500" r="73.500" fill="url(#gCoinE)"/>${beads('#fff6c9')}
+      <circle r="66" fill="none" stroke="#ffd95a" stroke-width="2" stroke-dasharray="1 6.910" stroke-linecap="round"/>
+      <path d="${E}" transform="translate(2 5)" fill="#5a0a52" stroke="#5a0a52" stroke-width="5" stroke-linejoin="round"/><path d="${E}" fill="url(#gGold)" stroke="#ffe48a" stroke-width="2.200" stroke-linejoin="round"/>
+      ${spark(-42,-34,1,'#fff')}${spark(45,34,.9,'#fff')}${spark(-30,-49,.5,'#ffe14d')}${spark(33,47,.5,'#ffe14d')}`,spark
+  };
+})();
 /* ===== Artwork: every picture is drawn as SVG, so the file needs no images ===== */
 const ART=(()=>{
   const seven='M14 15H87V33C71 49 62 66 60 89H32C34 67 43 51 57 38H32V47H14Z';
@@ -748,6 +812,8 @@ const ART=(()=>{
   ${g('gFlame',[[0,'#e3001b'],[.45,'#ff6a00'],[1,'#ffc400']])}${g('gFlame2',[[0,'#ff9500'],[.6,'#ffe03a'],[1,'#fff9c9']])}${g('gTail',[[0,'#ff2f92'],[.6,'#ff8a1f'],[1,'#ffe14d']],'x1="0" y1="1" x2="1" y2="0"')}${g('gBeak',[[0,'#ffd21f'],[.55,'#ff8a00'],[1,'#f0302a']])}
   ${g('gBar1',[[0,'#1fb6a6'],[1,'#046b66']])}${g('gBar2',[[0,'#ff9d2e'],[1,'#d14a00']])}${g('gBar3',[[0,'#ff4a68'],[1,'#b3062f']])}
   ${rg('rCherry',[[0,'#ff7c86'],[.4,'#ec1234'],[1,'#98001f']])}${rg('rGrape',[[0,'#c98bff'],[.5,'#8a2be2'],[1,'#4c0f94']])}${rg('rOrange',[[0,'#ffd08a'],[.5,'#ff8a12'],[1,'#e25a00']])}${rg('rLemon',[[0,'#fffbc2'],[.5,'#ffe02b'],[1,'#f2a900']])}
+  ${g('gCoinRim',[[0,'#fff3a6'],[.5,'#ffc21f'],[1,'#e88a00']])}${rg('gCoin',[[0,'#fff6b0'],[.5,'#ffd53b'],[1,'#ffae1a']])}${rg('gCoinE',[[0,'#ff6fc4'],[.5,'#d81b9a'],[1,'#8f1098']])}
+  <symbol id="c-heads" viewBox="-100 -100 200 200">${COIN_SIDES.heads}</symbol><symbol id="c-tails" viewBox="-100 -100 200 200">${COIN_SIDES.tails}</symbol>
   ${Object.entries(sym).map(([k,v])=>`<symbol id="s-${k}" viewBox="0 0 100 100">${v}</symbol>`).join('')}
   ${Object.entries(fruit).map(([k,v])=>`<symbol id="t-${k}" viewBox="0 0 100 100">${v}</symbol>`).join('')}
   </defs></svg>`;
@@ -760,6 +826,9 @@ const artCard=(x,y,r,rank,suit,red)=>`<g transform="translate(${x} ${y}) rotate(
 const artChip=(x,y,r,c)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}" stroke="#1d0a12" stroke-width="1.500"/><circle r="${r*.84}" fill="none" stroke="#fff" stroke-width="${r*.26}" stroke-dasharray="${r*.44} ${r*.44}"/><circle r="${r*.62}" fill="${c}" stroke="#fff" stroke-width="1.500"/></g>`;
 const artDie=(x,y,s,rot,pips,c='#e3122f')=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s*.17}" fill="${c}" stroke="#4d0010" stroke-width="2"/><rect x="${-s*.4}" y="${-s*.42}" width="${s*.8}" height="${s*.16}" rx="${s*.08}" fill="#fff" opacity=".3"/>${pips.map(([a,b])=>`<circle cx="${a*s*.27}" cy="${b*s*.27}" r="${s*.095}" fill="#fff"/>`).join('')}</g>`;
 const TILE_ART={
+  plinko:()=>{let s='';for(let r=0;r<5;r++)for(let i=0;i<r+3;i++)s+=`<circle cx="${120+(i-(r+2)/2)*26}" cy="${20+r*21}" r="4.200"/>`;const c=PLINKO.pays;
+    return `<svg viewBox="0 0 240 150"><g fill="#fff">${s}</g>${[1,2,3,4,5,6,7].map((k,i)=>`<rect x="${31+i*26}" y="121" width="22" height="22" rx="5" fill="${PLINKO.colors[c[k]][1]}"/><rect x="${31+i*26}" y="121" width="22" height="17" rx="5" fill="${PLINKO.colors[c[k]][0]}"/>`).join('')}<circle cx="133" cy="71" r="9.500" fill="url(#gCoin)" stroke="#a85a00" stroke-width="1.500"/></svg>`},
+  coin:()=>`<svg viewBox="0 0 240 150">${use('c-tails',118,30,104,12)}${use('c-heads',22,12,126,-10)}${COIN_SIDES.spark(206,24,1.3,'#fff')}${COIN_SIDES.spark(24,124,1,'#ffe14d')}${COIN_SIDES.spark(184,142,.7,'#fff')}</svg>`,
   blazing:()=>`<svg viewBox="0 0 420 220" preserveAspectRatio="xMidYMax slice">${use('s-B',2,40,150,-9)}${use('s-B',268,40,150,9)}${use('s-B',112,12,196)}</svg>`,
   comet:()=>`<svg viewBox="0 0 240 150">${use('s-D',8,52,66,-10)}${use('s-L',168,52,66,10)}${use('s-W',58,6,124)}</svg>`,
   tropic:()=>`<svg viewBox="0 0 240 150">${use('t-P',8,34,82,-12)}${use('t-M',152,48,82,8)}${use('t-S',64,10,112)}</svg>`,
@@ -1322,10 +1391,122 @@ const net=(stake,back)=>back>stake?`You win ${fmt(r2(back-stake))}.`:back===stak
   $('.deal',v).onclick=go;$$('.cube',v).forEach((c,i)=>{const [x,y]=ROT[i?3:4];c.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`});sync();
 })();
 
+/* ===== Plinko and Erika's magic coin ===== */
+(()=>{
+  const P=PLINKO,N=P.rows,look=m=>`style="--k:${P.colors[m][0]};--k2:${P.colors[m][1]}"${m===.5?' class="dark"':''}`;
+  const avg=P.pays.reduce((a,m,i)=>{let c=1;for(let k=1;k<=i;k++)c=c*(N-k+1)/k;return a+m*c},0)/2**N;
+  const v=gameView('plinko',{title:'Plinko',cls:'pk',primary:()=>drop(),shown:()=>size(),
+    rules:`<p>Pick a bet and drop a ball. It bounces left or right off a peg on every row, with an equal chance each way, then lands in a slot.</p><ul><li>The slot shows what comes back. A $10 ball in the 5.6x slot returns $56, and in the 0.5x slot it returns $5.</li><li>The middle slots come up most often. Each 5.6x slot at the edge comes up about once in ${2**N} balls.</li><li>You can drop more balls while others are still falling.</li></ul><p>On average, ${(avg*100).toFixed(0)}% of each bet comes back.</p>`},
+    `<svg class="pk-bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#73194f"><rect x="-320" y="-60" width="620" height="170" rx="85" transform="rotate(45 0 0)"/><rect x="560" y="-330" width="1100" height="150" rx="75" transform="rotate(45 560 -330)"/><rect x="120" y="560" width="900" height="160" rx="80" transform="rotate(45 120 560)"/><rect x="760" y="330" width="700" height="120" rx="60" transform="rotate(45 760 330)"/></g></svg>
+     <div class="pkhist" aria-hidden="true"></div>
+     <div class="pkboard"><canvas role="img" aria-label="Plinko board with eight rows of pegs"></canvas><div class="pkslots">${P.pays.map(m=>`<i ${look(m)}>${m}x</i>`).join('')}</div></div>
+     <div class="msg" role="status" aria-live="polite">Pick a bet, then drop a ball.</div>`,
+    `<div class="meter"><span>Bet per ball</span><div class="betctl"><button class="round less" aria-label="Lower bet">−</button><b></b><button class="round more" aria-label="Raise bet">+</button></div></div><button class="btn go deal">Drop ball</button>`);
+  // The board is measured in peg gaps: x is 0 in the middle, y is 0 at the top row of pegs.
+  const cv=$('canvas',v),g=cv.getContext('2d'),TOP=1.05,PEG=.115,BALL=.2,HIT=PEG+BALL,HOP=.17,END=N-1+.75;
+  const G=2,UP=Math.sqrt(2*HOP/G),slots=$$('.pkslots i',v);
+  let balls=[],pegs={},on=false,u=0;
+  function size(){const w=cv.clientWidth,r=Math.min(3,devicePixelRatio||1);if(!w)return;cv.width=Math.round(w*r);cv.height=Math.round(w*.835*r);u=cv.width/10;paint(performance.now())}
+  addEventListener('resize',()=>current==='plinko'&&size());
+  function paint(t){
+    if(!u)return;g.setTransform(u,0,0,u,cv.width/2,TOP*u);g.clearRect(-5,-TOP,10,8.35);
+    for(let r=0;r<N;r++)for(let i=0;i<r+3;i++){
+      const x=i-(r+2)/2,k=pegs[r+':'+x]?Math.max(0,1-(t-pegs[r+':'+x])/320):0;
+      if(k){g.fillStyle=`rgba(255,225,77,${k*.55})`;g.beginPath();g.arc(x,r,PEG+.17*k,0,7);g.fill()}
+      g.fillStyle='#fff';g.beginPath();g.arc(x,r,PEG,0,7);g.fill()}
+    for(const b of balls){
+      const q=g.createRadialGradient(b.x-.07,b.y-.08,.02,b.x,b.y,BALL);q.addColorStop(0,'#fffbd6');q.addColorStop(.5,'#ffd53b');q.addColorStop(1,'#f59a00');
+      g.fillStyle=q;g.beginPath();g.arc(b.x,b.y,BALL,0,7);g.fill()}
+  }
+  /* Each fall is a list of arcs from one peg to the next, all under the same gravity. */
+  function plan(path){
+    const side=.09,rise=Math.sqrt(HIT*HIT-side*side),legs=[];let x=0,y=-.8;
+    path.forEach((d,r)=>{const s=d?1:-1,px=path.slice(0,r).reduce((a,k)=>a+(k?.5:-.5),0),to={x:px+s*side,y:r-rise},up=r?UP:0;
+      legs.push({x0:x,y0:y,x1:to.x,up,T:up+Math.sqrt(2*(to.y-(y-(r?HOP:0)))/G),peg:r+':'+px});({x,y}=to)});
+    const end=path.reduce((a,k)=>a+(k?.5:-.5),0);
+    legs.push({x0:x,y0:y,x1:end,up:UP,T:UP+Math.sqrt(2*(END-(y-HOP))/G)});
+    return legs;
+  }
+  const SPEED=calm()?9:4.6; // board time per second
+  function frame(t){
+    for(const b of [...balls]){
+      let s=(t-b.t0)/1000*SPEED,i=0;while(i<b.legs.length&&s>=b.legs[i].T){s-=b.legs[i].T;i++}
+      while(b.leg<i){const h=b.legs[b.leg++];if(h.peg){pegs[h.peg]=t;if(current==='plinko')Snd.tone(620+b.leg*70+Math.random()*60,0,.06,'sine',.09)}}
+      if(i>=b.legs.length){land(b);continue}
+      const l=b.legs[i],v0=l.up*G;b.x=l.x0+(l.x1-l.x0)*Math.max(0,s)/l.T;b.y=l.y0-v0*s+G*s*s/2;
+    }
+    paint(t);
+    if(balls.length||Object.values(pegs).some(p=>t-p<320))requestAnimationFrame(frame);else{pegs={};on=false}
+  }
+  function land(b){
+    if(b.done)return;b.done=true;balls=balls.filter(x=>x!==b);
+    const m=P.pays[b.slot],n=slots[b.slot];
+    n.animate([{transform:'none',filter:'none'},{transform:'translateY(22%)',filter:'brightness(1.35)',offset:.3},{transform:'none',filter:'none'}],{duration:380,easing:'ease-out'});
+    const H=$('.pkhist',v);H.prepend(el(`<i ${look(m)}>${m}x</i>`));while(H.children.length>(innerWidth<480?6:10))H.lastChild.remove();
+    say(v,`${m}x. ${net(b.bet,b.back)}`,b.back>b.bet?'good':b.back<b.bet?'bad':'');
+    Wallet.reveal(b.back);const p=r2(b.back-b.bet);Ev.track({profit:p});
+    if(current==='plinko'){if(p>0)celebrate(p,b.bet,n);else if(p<0)Snd.tone(300,0,.16,'triangle',.12,190);else Snd.chip()}
+    else if(p>S.best){S.best=p;save()}
+  }
+  function drop(){
+    const bet=S.plinkoBet;if(!Wallet.place(bet))return;
+    const {path,slot}=plinkoDrop(),back=r2(bet*P.pays[slot]);Wallet.settle(bet,back,true);Snd.click();
+    const legs=plan(path),b={legs,leg:0,slot,bet,back,t0:performance.now(),x:0,y:-.8};balls.push(b);
+    setTimeout(()=>land(b),legs.reduce((a,l)=>a+l.T,0)/SPEED*1000+600); // lands even if the browser pauses the drawing
+    if(!on){on=true;requestAnimationFrame(frame)}
+  }
+  const step=d=>{const i=P.bets.indexOf(S.plinkoBet)+d;if(P.bets[i]){S.plinkoBet=P.bets[i];save();Snd.click();sync()}};
+  function sync(){$('.betctl b',v).textContent=fmt(S.plinkoBet);$('.less',v).disabled=S.plinkoBet===P.bets[0];$('.more',v).disabled=S.plinkoBet===P.bets[P.bets.length-1]}
+  $('.less',v).onclick=()=>step(-1);$('.more',v).onclick=()=>step(1);$('.deal',v).onclick=drop;sync();
+})();
+
+(()=>{
+  const SIDES=['heads','tails'],Name={heads:'Heads',tails:'Tails'},pic=s=>`<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#c-${s}" width="200" height="200"/></svg>`;
+  const side=s=>`<button class="side" data-side="${s}" disabled>${pic(s)}${Name[s]}</button>`;
+  const stars=[[70,60,1.6],[150,190,1],[40,300,1.2],[215,40,.8],[690,70,1.5],[610,30,.9],[725,220,1.1],[640,310,1.5],[120,360,.8],[560,370,.8]];
+  const v=gameView('coin',{title:'Erika\'s magic coin',cls:'mc',primary:()=>again(),keys:{h:()=>flipFor('heads'),t:()=>flipFor('tails')},
+    rules:`<p>Place a bet, then pick heads or tails. The coin flips as soon as you pick.</p><ul><li>The winky face is heads. The fancy E is tails.</li><li>Pick the right side and a ${fmt(10)} bet returns ${fmt(10*COIN.returns)}. Pick the wrong side and you lose the bet.</li><li>Each side has an equal chance on every flip.</li><li>There is no maximum bet.</li></ul><p>Keyboard: H for heads, T for tails, Space for the same bet again.</p>`},
+    `<div class="mcair"><svg class="mcstars" viewBox="0 0 760 400" aria-hidden="true">${stars.map(([x,y,s],i)=>`<g transform="translate(${x} ${y})">${COIN_SIDES.spark(0,0,s,i%3?'#fff':'#ffe14d').replace('<path',`<path style="animation-delay:${-i*.7}s"`)}</g>`).join('')}</svg>
+      <div class="mccoin" role="img" aria-label="Heads">${[-2,-1,0,1,2].map(i=>`<u style="--i:${i}"></u>`).join('')}<div class="mch">${pic('heads')}</div><div class="mct">${pic('tails')}</div></div></div>
+     <div class="hist" aria-hidden="true"></div>
+     <div class="msg" role="status" aria-live="polite">Tap the circle to bet. There is no max.</div>
+     <div class="mcpick">${side('heads')}${spot('main','Bet','','circle')}${side('tails')}</div>`,
+    `${trayHTML()}<div class="acts">${betBtns}<button class="btn small dbl">Double</button><button class="btn go deal">Same bet</button><button class="btn small all">All in</button></div>`);
+  let busy=false,turn=0;const coin=$('.mccoin',v),hist=[];
+  const bets=new Bets(v,{max:Infinity,locked:()=>busy,onChange:()=>{sync();if(!busy)say(v,bets.total?`${fmt(bets.total)} bet. Heads or tails?`:'Tap the circle to bet. There is no max.')}});wireBets(v,bets);
+  function sync(){
+    const t=bets.total;$$('.side',v).forEach(b=>{b.disabled=busy||!t;if(!busy)b.classList.remove('picked')});
+    const rebet=!busy&&!t&&!!bets.last;['.undo','.clear','.dbl'].forEach(q=>{$(q,v).hidden=rebet;$(q,v).disabled=busy||!t});$('.all',v).disabled=busy;$('.deal',v).hidden=!rebet;
+  }
+  const again=()=>{if(!busy&&!bets.total)bets.rebet()};
+  function toss(s){ // whole turns, ending on the right side
+    const D=calm()?300:2100,from=turn,half=Math.round(from/180),n=half+9+((half+9)%2===SIDES.indexOf(s)?0:1);turn=n*180;
+    const wait=animate(coin,[{transform:`rotateX(${from}deg)`},{transform:`rotateX(${turn}deg)`}],{duration:D,easing:'cubic-bezier(.25,.5,.45,1)'}).ended;
+    if(!calm())coin.animate([{translate:'0 0',scale:1,easing:'cubic-bezier(.2,.7,.4,1)'},{translate:'0 -26%',scale:1.12,offset:.42,easing:'cubic-bezier(.6,0,.8,.5)'},{translate:'0 0',scale:1,offset:.84,easing:'ease-out'},{translate:'0 -4%',scale:1.01,offset:.92,easing:'ease-in'},{translate:'0 0',scale:1}],{duration:D});
+    coin.style.transform=`rotateX(${turn}deg)`;return wait;
+  }
+  async function flipFor(pick){
+    if(busy||!bets.total)return;busy=true;const b=bets.take(),bet=b.main,up=SIDES[rand(2)],won=up===pick,back=won?r2(bet*COIN.returns):0;
+    Wallet.settle(bet,back,true);sync();$(`[data-side=${pick}]`,v).classList.add('picked');say(v,`You picked ${pick}. Up it goes.`);
+    Snd.tone(1900,0,.5,'sine',.16,2600);for(let i=0;i<9;i++)Snd.tone(1300+i%2*300,.15+i*.17,.05,'sine',.05);
+    await toss(up);coin.setAttribute('aria-label',Name[up]);
+    hist.unshift(up);hist.length=Math.min(hist.length,10);$('.hist',v).innerHTML=hist.map(pic).join('');
+    busy=false;bets.paint({});sync();$(`[data-side=${pick}]`,v).classList.add('picked');
+    say(v,`${Name[up]}! ${net(bet,back)}`,won?'good':'bad');Wallet.reveal(back);Ev.track({profit:r2(back-bet)});
+    if(won){celebrate(r2(back-bet),bet,coin);Fx.coins(26,coin)}else Snd.lose();
+  }
+  $$('.side',v).forEach(b=>b.onclick=()=>flipFor(b.dataset.side));
+  $('.dbl',v).onclick=()=>{if(bets.total)bets.add('main',bets.total)};
+  $('.all',v).onclick=()=>{const a=Wallet.available;if(a>0)bets.add('main',a)};
+  $('.deal',v).onclick=again;sync();
+})();
+
 /* ===== Lobby, menus and start-up ===== */
 const TILES=[
   ['blazing','Blazing 7s','Progressive jackpot','feature'],['tropic','Tropic Pop','5 reels, free spins'],['comet','Comet Strike','Wild multipliers'],
-  ['blackjack','Blackjack','Pays 3 to 2'],['roulette','Roulette','0 and 00 wheel'],['craps','Craps','Pass Line, odds, hardways'],
+  ['blackjack','Blackjack','Pays 3 to 2'],['roulette','Roulette','0 and 00 wheel'],
+  ['plinko','Plinko','Drop a ball, win up to 5.6x','pair'],['coin','Erika\'s magic coin','Heads or tails, no max bet','pair'],
+  ['craps','Craps','Pass Line, odds, hardways'],
   ['baccarat','Baccarat','Player, Banker or Tie'],['threecard','Three Card Poker','Pair Plus to 40 to 1'],['poker','Jacks or Better','Full-pay video poker']];
 $('#tiles').innerHTML=`<section id="events" aria-label="Events"></section><button id="wheelcard" class="ecard"></button><section id="chcard" class="ecard" aria-label="Daily challenges"></section><div id="myscard" class="ecard"><h2>Mystery jackpot</h2><b class="mv"></b><p>Can drop on any slot spin, win or lose.</p></div>`+TILES.map(([id,n,s,c=''])=>`<a class="tile t-${id} ${c}" href="#${id}"><span class="art">${TILE_ART[id]()}</span><span class="tn"><strong>${n}</strong><small>${s}</small></span>${id==='blazing'?`<span class="tj">Jackpot <b></b></span>`:''}</a>`).join('');
 ['blazing','tropic','comet'].forEach(id=>Machines[id]=new SlotMachine(id));
@@ -1393,7 +1574,7 @@ $('#lobbybtn').onclick=()=>{location.hash='lobby'};
 $('#rulesbtn').onclick=()=>{const o=Views[current];if(!o)return;$('#rules h2').textContent=o.title;$('#rules .body').innerHTML=(Machines[current]?`<div class="pays indialog">${Machines[current].payHTML()}</div>`:'')+o.rules;$('#rules').showModal();$('#rules').scrollTop=0};
 const paintSound=()=>{const b=$('#soundbtn');b.setAttribute('aria-pressed',S.sound);b.setAttribute('aria-label',S.sound?'Turn sound off':'Turn sound on');b.classList.toggle('muted',!S.sound)};
 $('#soundbtn').onclick=()=>{S.sound=!S.sound;save();paintSound();Snd.wake();Snd.click()};
-$('#cashbtn').onclick=()=>{$('#best').textContent=S.best?`Biggest single win so far: ${fmt(S.best)}.`:'';$('#saved').textContent=storageOK&&location.protocol!=='content:'?'Your balance is saved in this browser on this device. Clearing the browser’s site data erases it.':storageOK?'Your balance is saved in this browser, but phones sometimes forget it when the game is opened straight from the Downloads folder. A web link is the reliable way to play on a phone.':'This browser is blocking saved data, so your balance will reset when you close the page.';$('#bank').showModal()};
+$('#cashbtn').onclick=()=>{$('#best').textContent=(Wallet.brief(Wallet.available)?`You have ${fmt(Wallet.available)}. `:'')+(S.best?`Biggest single win so far: ${fmt(S.best)}.`:'');$('#saved').textContent=storageOK&&location.protocol!=='content:'?'Your balance is saved in this browser on this device. Clearing the browser’s site data erases it.':storageOK?'Your balance is saved in this browser, but phones sometimes forget it when the game is opened straight from the Downloads folder. A web link is the reliable way to play on a phone.':'This browser is blocking saved data, so your balance will reset when you close the page.';$('#bank').showModal()};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='broke'||e.target.closest('.close'))d.close()}));
 $('#broke').addEventListener('cancel',e=>e.preventDefault());
 $('#comp').onclick=()=>{$('#broke').close();S.balance=r2(S.balance+START);save();Wallet.render();Snd.win(4);Fx.coins(60,$('#cashbtn'))};

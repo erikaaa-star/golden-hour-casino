@@ -844,9 +844,10 @@ const Ev={
     if(rand(M.oneIn*100)>=Math.round(bet*100))return 0;
     const w=r2(S.mystery);S.mystery=M.seed;return w;
   },
-  /* Blazing 7s jackpot. Climbs with the time since it was last updated, also while the game is closed, at a random 50% to 150% of its usual speed. */
-  growJackpot(spins=0){
-    const now=Date.now(),hours=Math.max(0,now-S.jackpotAt)/36e5; // a clock that was set back adds nothing
+  /* Blazing 7s jackpot. Climbs with the time since it was last updated, also while the game is closed, at a random 50% to 150% of its usual speed.
+     Time spent with the Blazing 7s machine open doesn't count. There, only spins add to it. */
+  growJackpot(spins=0,paused=current==='blazing'){
+    const now=Date.now(),hours=paused?0:Math.max(0,now-S.jackpotAt)/36e5; // a clock that was set back adds nothing
     S.jackpot=jackpotAfter(SLOTS.blazing,S.jackpot,hours*(.5+rand(1001)/1000),spins);S.jackpotAt=now;
   },
   live(d=new Date()){
@@ -873,7 +874,7 @@ S=load();Ev.growJackpot();Ev.roll();
 /* ===== Slot machines ===== */
 const SLOT_UI={
   blazing:{set:'s',sub:'5 lines',rows:[['BBB','JACKPOT','Center line'],['BBB','BBB','Other lines'],['RRR','RRR'],['UUU','UUU'],['RUR','any7','Any three 7s'],['333','333'],['222','222'],['111','111'],['132','anyBar','Any three bars'],['CCC','CCC'],['CC','CC'],['C','C']],
-    rules:`<p>Match symbols from left to right on any of the five lines. All five lines are always in play.</p><p>A flaming Blazing 7 counts as any other 7. Three Blazing 7s on the <b>center line</b> win the progressive jackpot. The odds are the same at every bet size.</p><p><b>The jackpot</b> scales with your bet. It starts at ${fmt(SLOTS.blazing.jackpotSeed*5)} on a $25 spin and climbs all day, even while you are away, plus a little with every spin. It slows down as it nears its maximum of ${fmt(SLOTS.blazing.jackpotMax*5)}. After a win it starts over. This jackpot is yours alone and is not shared with other players.</p><p>Average return to player: about 95% when the jackpot is at its lowest and about 100% at its highest, plus about 2.5% from the mystery jackpot.</p>`},
+    rules:`<p>Match symbols from left to right on any of the five lines. All five lines are always in play.</p><p>A flaming Blazing 7 counts as any other 7. Three Blazing 7s on the <b>center line</b> win the progressive jackpot. The odds are the same at every bet size.</p><p><b>The jackpot</b> scales with your bet. It starts at ${fmt(SLOTS.blazing.jackpotSeed*5)} on a $25 spin and climbs about once a minute, even while you are away. It pauses while this machine is open, and then each spin adds a little instead. It slows down as it nears its maximum of ${fmt(SLOTS.blazing.jackpotMax*5)}. After a win it starts over. This jackpot is yours alone and is not shared with other players.</p><p>Average return to player: about 95% when the jackpot is at its lowest and about 100% at its highest, plus about 2.5% from the mystery jackpot.</p>`},
   comet:{set:'s',sub:'1 line, wild multipliers',rows:[['WWW','WWW'],['DDD','DDD'],['LLL','LLL'],['333','333'],['222','222'],['111','111'],['CCC','CCC'],['CC','CC','Any two'],['132','anyBar','Any three bars'],['C','C','Any one']],
     rules:`<p>One payline runs through the middle. The comet is wild and stands in for any symbol. One comet in a win pays 2×, two comets pay 4×.</p><p>Three comets pay 1,000 times your bet.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`},
   tropic:{set:'t',sub:'5 reels, free spins',
@@ -1374,20 +1375,19 @@ setInterval(()=>{lobbyEvents();if(current==='wheel')wheelSync2()},1000);
 function wheelSync2(){const b=$('#view-wheel .deal');if(!wheelBusy&&b.disabled&&Ev.spinsLeft())wheelSync()}
 
 function lobbyJackpot(){const b=$('.tj b');b.textContent=meter(S.jackpot*20)}
-/* The Blazing 7s jackpot ticks up every few seconds while the page is on screen. It holds still during a spin, so the amount shown is the amount that can be won. */
-function tickJackpot(){
-  const m=Machines.blazing;if(document.hidden||m.busy)return;
-  Ev.growJackpot();if(current==='lobby')lobbyJackpot();if(current==='blazing')m.showJackpot();
-}
-(function next(){setTimeout(()=>{tickJackpot();next()},2000+rand(4001))})();
+/* The Blazing 7s jackpot ticks up once a minute while the page is on screen, except while its machine is open. */
+setInterval(()=>{if(!document.hidden&&current!=='blazing'){Ev.growJackpot();if(current==='lobby')lobbyJackpot()}},60000);
 /* Saved on the way out, so the number is never lower on return. Only the jackpot is written, so a newer balance from another tab stays as it is. */
 function saveJackpot(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.jackpotAt<S.jackpotAt&&d.jackpot<S.jackpot)localStorage.setItem(KEY,JSON.stringify({...d,jackpot:S.jackpot,jackpotAt:S.jackpotAt}))}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.jackpotAt<S.jackpotAt&&d.jackpot<=S.jackpot)localStorage.setItem(KEY,JSON.stringify({...d,jackpot:S.jackpot,jackpotAt:S.jackpotAt}))}catch(e){}
 }
-document.addEventListener('visibilitychange',()=>document.hidden?saveJackpot():tickJackpot());
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){Ev.growJackpot();saveJackpot();return}
+  Ev.growJackpot(0,false);lobbyJackpot();Machines.blazing.showJackpot(); // time in the background counts as time away
+});
 
 
-function route(){const id=location.hash.slice(1)||'lobby';if(id!==current||!route.done){route.done=true;show(id);lobbyEvents();if(current==='lobby')lobbyJackpot();syncTrays()}}
+function route(){const id=location.hash.slice(1)||'lobby';if(id!==current||!route.done){route.done=true;Ev.growJackpot();show(id);lobbyEvents();if(current==='lobby')lobbyJackpot();syncTrays()}}
 addEventListener('hashchange',route);
 $('#lobbybtn').onclick=()=>{location.hash='lobby'};
 $('#rulesbtn').onclick=()=>{const o=Views[current];if(!o)return;$('#rules h2').textContent=o.title;$('#rules .body').innerHTML=(Machines[current]?`<div class="pays indialog">${Machines[current].payHTML()}</div>`:'')+o.rules;$('#rules').showModal();$('#rules').scrollTop=0};

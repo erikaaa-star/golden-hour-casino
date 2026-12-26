@@ -240,7 +240,9 @@ body:not([data-view=lobby]) .brand{display:none}
 .mcair{position:relative;--z:clamp(120px,min((100dvh - 390px)*.750,64vw),340px);width:min(760px,96vw);display:grid;place-items:center;padding:calc(var(--z)*.140) 0 calc(var(--z)*.180);perspective:1400px}
 .mcair::after{content:"";position:absolute;bottom:calc(var(--z)*.050);width:calc(var(--z)*.700);height:calc(var(--z)*.090);border-radius:50%;background:#3a0a6a66}
 .mcstars{position:absolute;inset:0;pointer-events:none}.mcstars svg{position:absolute;aspect-ratio:1;opacity:0}
-.mccoin{position:relative;width:var(--z);height:var(--z);transform-style:preserve-3d;z-index:1}.mccoin>*{position:absolute;inset:0;border-radius:50%}
+.mccoin{position:relative;width:var(--z);height:var(--z);transform-style:preserve-3d;z-index:1}.mcair.idle .mccoin{animation:bob 4.500s infinite ease-in-out}.mcair.idle::after{animation:bobshade 4.500s infinite ease-in-out}
+@keyframes bob{50%{translate:0 -5%}}@keyframes bobshade{50%{scale:.9;opacity:.75}}
+.mccoin>*{position:absolute;inset:0;border-radius:50%}
 .mccoin svg{width:100%;height:100%;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mccoin .mch{transform:translateZ(calc(var(--z)*.030))}.mccoin .mct{transform:rotateX(180deg) translateZ(calc(var(--z)*.030))}
 .mccoin u{background:#c97a00;transform:translateZ(calc(var(--z)*var(--i)*.010))}.mccoin u:nth-child(odd){background:#ffd95a}
@@ -1467,7 +1469,7 @@ const net=(stake,back)=>back>stake?`You win ${fmt(r2(back-stake))}.`:back===stak
   const side=s=>`<button class="side" data-side="${s}" disabled>${pic(s)}${Name[s]}</button>`;
   const v=gameView('coin',{title:'Erika\'s magic coin',cls:'mc',primary:()=>again(),shown:()=>sparkle(),keys:{h:()=>flipFor('heads'),t:()=>flipFor('tails')},
     rules:`<p>Place a bet, then pick heads or tails. The coin flips as soon as you pick.</p><ul><li>The winky face is heads. The fancy E is tails.</li><li>Pick the right side and a ${fmt(10)} bet returns ${fmt(10*COIN.returns)}. Pick the wrong side and you lose the bet.</li><li>Each side has an equal chance on every flip.</li><li>There is no maximum bet.</li></ul><p>Keyboard: H for heads, T for tails, Space for the same bet again.</p>`},
-    `<div class="mcair"><div class="mcstars" aria-hidden="true">${Array.from({length:10},(_,i)=>`<svg viewBox="-10 -10 20 20">${COIN_SIDES.spark(0,0,1,i%3?'#fff':'#ffe14d')}</svg>`).join('')}</div>
+    `<div class="mcair idle"><div class="mcstars" aria-hidden="true">${Array.from({length:10},(_,i)=>`<svg viewBox="-10 -10 20 20">${COIN_SIDES.spark(0,0,1,i%3?'#fff':'#ffe14d')}</svg>`).join('')}</div>
       <div class="mccoin" role="img" aria-label="Heads">${[-2,-1,0,1,2].map(i=>`<u style="--i:${i}"></u>`).join('')}<div class="mch">${pic('heads')}</div><div class="mct">${pic('tails')}</div></div></div>
      <div class="hist" aria-hidden="true"></div>
      <div class="msg" role="status" aria-live="polite">Tap the circle to bet. There is no max.</div>
@@ -1500,14 +1502,15 @@ const net=(stake,back)=>back>stake?`You win ${fmt(r2(back-stake))}.`:back===stak
   function toss(s){ // whole turns, ending on the right side
     const D=calm()?300:2100,from=turn,half=Math.round(from/180),n=half+9+((half+9)%2===SIDES.indexOf(s)?0:1);turn=n*180;
     const wait=animate(coin,[{transform:`rotateX(${from}deg)`},{transform:`rotateX(${turn}deg)`}],{duration:D,easing:'cubic-bezier(.25,.5,.45,1)'}).ended;
-    if(!calm())coin.animate([{translate:'0 0',scale:1,easing:'cubic-bezier(.2,.7,.4,1)'},{translate:'0 -26%',scale:1.12,offset:.42,easing:'cubic-bezier(.6,0,.8,.5)'},{translate:'0 0',scale:1,offset:.84,easing:'ease-out'},{translate:'0 -4%',scale:1.01,offset:.92,easing:'ease-in'},{translate:'0 0',scale:1}],{duration:D});
+    const y=getComputedStyle(coin).translate;air.classList.remove('idle'); // the flip starts from wherever the idle float has the coin
+    if(!calm())coin.animate([{translate:y==='none'?'0 0':y,scale:1,easing:'cubic-bezier(.2,.7,.4,1)'},{translate:'0 -26%',scale:1.12,offset:.42,easing:'cubic-bezier(.6,0,.8,.5)'},{translate:'0 0',scale:1,offset:.84,easing:'ease-out'},{translate:'0 -4%',scale:1.01,offset:.92,easing:'ease-in'},{translate:'0 0',scale:1}],{duration:D});
     coin.style.transform=`rotateX(${turn}deg)`;return wait;
   }
   async function flipFor(pick){
     if(busy||!bets.total)return;busy=true;const b=bets.take(),bet=b.main,up=SIDES[rand(2)],won=up===pick,back=won?r2(bet*COIN.returns):0;
     Wallet.settle(bet,back,true);sync();$(`[data-side=${pick}]`,v).classList.add('picked');say(v,`You picked ${pick}. Up it goes.`);
     Snd.tone(1900,0,.5,'sine',.16,2600);for(let i=0;i<9;i++)Snd.tone(1300+i%2*300,.15+i*.17,.05,'sine',.05);
-    await toss(up);coin.setAttribute('aria-label',Name[up]);
+    await toss(up);air.classList.add('idle');coin.setAttribute('aria-label',Name[up]);
     hist.unshift(up);hist.length=Math.min(hist.length,10);$('.hist',v).innerHTML=hist.map(pic).join('');
     busy=false;bets.paint({});sync();$(`[data-side=${pick}]`,v).classList.add('picked');
     say(v,`${Name[up]}! ${net(bet,back)}`,won?'good':'bad');Wallet.reveal(back);Ev.track({profit:r2(back-bet)});

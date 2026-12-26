@@ -305,7 +305,8 @@ const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
 const isSeven=c=>c==='B'||c==='R'||c==='U', isBar=c=>c==='1'||c==='2'||c==='3';
 const SLOTS={
   blazing:{
-    name:'Blazing 7s', rows:3, lineBets:[1,2,5,10,20], jackpotSeed:1000, jackpotStep:.05,
+    name:'Blazing 7s', rows:3, lineBets:[1,2,5,10,20], jackpotSeed:1000, jackpotMax:2000, // jackpot limits, times the line bet
+    jackpotStep:.05, jackpotHalf:60, // growth per spin, and the hours it takes to climb half of the way that is left. Both slow down near the maximum.
     lines:[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]],
     strips:/*BLAZING*/["U_32_1C_UB1RU12_1B_32_RC_","BR_12C_12_1UR_BU1_U3_C23C","32C1_31_2U_UR_1BC_21_RC1_"]/*END*/,
     pays:{BBB:300,RRR:75,UUU:40,any7:10,333:30,222:20,111:10,anyBar:3,CCC:15,CC:5,C:1},
@@ -354,6 +355,11 @@ const SLOTS={
 function slotSpin(g,jackpot){ // returns the visible window and every winning line, in line-bet units
   const win=g.strips.map(s=>{const k=rand(s.length);return Array.from({length:g.rows},(_,r)=>s[(k+r)%s.length])});
   return slotEval(g,win,jackpot);
+}
+/* The Blazing 7s jackpot after some hours and spins. It climbs quickly from the start amount, slows down and never passes the maximum. */
+function jackpotAfter(g,jackpot,hours,spins=0){
+  const left=(g.jackpotMax-jackpot)*2**(-hours/g.jackpotHalf);
+  return Math.min(g.jackpotMax,g.jackpotMax-left*(1-g.jackpotStep/(g.jackpotMax-g.jackpotSeed))**spins);
 }
 function slotEval(g,win,jackpot){
   const wins=[];
@@ -491,6 +497,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pace=ms=>sleep(calm()?ms*.35:ms);
 const fmt=n=>'$'+n.toLocaleString('en-US',Number.isInteger(r2(n))?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
+const meter=n=>'$'+r2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); // always shows cents, so a climbing number keeps its width
 const short=n=>n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'k':String(r2(n));
 function animate(node,frames,opt){ // resolves even if the browser pauses the animation
   const a=node.animate(frames,opt);
@@ -501,7 +508,7 @@ function animate(node,frames,opt){ // resolves even if the browser pauses the an
 /* ----- Saved state (kept in this browser with localStorage) ----- */
 const START=1000, KEY='lucky-comet-casino-v1'; // first working name; unchanged so saved balances carry over
 let storageOK=true;
-const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,free:null,slotBet:{},best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},mystery:EVENTS.mystery.seed});
+const fresh=()=>({balance:START,atRisk:0,sound:true,chip:5,jackpot:SLOTS.blazing.jackpotSeed,jackpotAt:Date.now(),free:null,slotBet:{},best:0,freeB:null,friday:'',daily:null,wheel:{day:'',extra:0},mystery:EVENTS.mystery.seed});
 function load(){
   const d=fresh();
   try{
@@ -510,6 +517,8 @@ function load(){
   }catch(e){ try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(_){storageOK=false} }
   for(const k of ['balance','atRisk','best']) if(!Number.isFinite(d[k])||d[k]<0) d[k]=k==='balance'?START:0;
   if(!Number.isFinite(d.jackpot)||d.jackpot<1) d.jackpot=SLOTS.blazing.jackpotSeed;
+  d.jackpot=Math.min(d.jackpot,SLOTS.blazing.jackpotMax);
+  if(!Number.isFinite(d.jackpotAt)) d.jackpotAt=Date.now();
   if(!d.slotBet||typeof d.slotBet!=='object') d.slotBet={};
   if(!Number.isFinite(d.mystery)||d.mystery<EVENTS.mystery.seed) d.mystery=EVENTS.mystery.seed;
   if(!d.wheel||typeof d.wheel!=='object'||!Number.isInteger(d.wheel.extra)||d.wheel.extra<0) d.wheel={day:'',extra:0};
@@ -835,6 +844,11 @@ const Ev={
     if(rand(M.oneIn*100)>=Math.round(bet*100))return 0;
     const w=r2(S.mystery);S.mystery=M.seed;return w;
   },
+  /* Blazing 7s jackpot. Climbs with the time since it was last updated, also while the game is closed, at a random 50% to 150% of its usual speed. */
+  growJackpot(spins=0){
+    const now=Date.now(),hours=Math.max(0,now-S.jackpotAt)/36e5; // a clock that was set back adds nothing
+    S.jackpot=jackpotAfter(SLOTS.blazing,S.jackpot,hours*(.5+rand(1001)/1000),spins);S.jackpotAt=now;
+  },
   live(d=new Date()){
     const L=[];
     if(this.golden(d))L.push({id:'golden',name:'Golden Hour',text:`Slot wins pay ${pct(EVENTS.golden.extra)} extra.`,end:at(d,EVENTS.golden.hour+1),go:'blazing',cta:'Play slots'});
@@ -854,12 +868,12 @@ const Ev={
   }
 };
 function countdown(ms){const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),z=x=>String(x).padStart(2,'0');return d?`${d}d ${h}h`:h?`${h}h ${z(m)}m`:`${m}:${z(s%60)}`}
-S=load();Ev.roll();
+S=load();Ev.growJackpot();Ev.roll();
 
 /* ===== Slot machines ===== */
 const SLOT_UI={
   blazing:{set:'s',sub:'5 lines',rows:[['BBB','JACKPOT','Center line'],['BBB','BBB','Other lines'],['RRR','RRR'],['UUU','UUU'],['RUR','any7','Any three 7s'],['333','333'],['222','222'],['111','111'],['132','anyBar','Any three bars'],['CCC','CCC'],['CC','CC'],['C','C']],
-    rules:`<p>Match symbols from left to right on any of the five lines. All five lines are always in play.</p><p>A flaming Blazing 7 counts as any other 7. Three Blazing 7s on the <b>center line</b> win the progressive jackpot. The jackpot grows a little with every spin and scales with your bet, so the odds are the same at every bet size.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`},
+    rules:`<p>Match symbols from left to right on any of the five lines. All five lines are always in play.</p><p>A flaming Blazing 7 counts as any other 7. Three Blazing 7s on the <b>center line</b> win the progressive jackpot. The odds are the same at every bet size.</p><p><b>The jackpot</b> scales with your bet. It starts at ${fmt(SLOTS.blazing.jackpotSeed*5)} on a $25 spin and climbs all day, even while you are away, plus a little with every spin. It slows down as it nears its maximum of ${fmt(SLOTS.blazing.jackpotMax*5)}. After a win it starts over. This jackpot is yours alone and is not shared with other players.</p><p>Average return to player: about 95% when the jackpot is at its lowest and about 100% at its highest, plus about 2.5% from the mystery jackpot.</p>`},
   comet:{set:'s',sub:'1 line, wild multipliers',rows:[['WWW','WWW'],['DDD','DDD'],['LLL','LLL'],['333','333'],['222','222'],['111','111'],['CCC','CCC'],['CC','CC','Any two'],['132','anyBar','Any three bars'],['C','C','Any one']],
     rules:`<p>One payline runs through the middle. The comet is wild and stands in for any symbol. One comet in a win pays 2×, two comets pay 4×.</p><p>Three comets pay 1,000 times your bet.</p><p>Average return to player: about 96%, plus about 2.5% from the mystery jackpot.</p>`},
   tropic:{set:'t',sub:'5 reels, free spins',
@@ -911,7 +925,7 @@ class SlotMachine{
     const v=this.v,g=this.g,f=this.free;$('.betv',v).textContent=fmt(this.total);
     $('.less',v).disabled=this.busy||!!f||this.bi===0;$('.more',v).disabled=this.busy||!!f||this.bi===g.lineBets.length-1;$('.max',v).disabled=this.busy||!!f;
     const j=$('.jack b',v);
-    if(this.id==='blazing')j.textContent=fmt(r2((this.jackShown||S.jackpot)*this.line));
+    if(this.id==='blazing')this.showJackpot();
     if(this.id==='comet')j.textContent=fmt(1000*this.line);
     if(this.id==='tropic')j.textContent=f?`${f.n} left`:'3 suns';
     $('.mys b',v).textContent=fmt(r2(this.mysShown||S.mystery));
@@ -920,6 +934,7 @@ class SlotMachine{
     if(!this.busy&&f)this.say(this.id==='tropic'?`${f.n} free spins ready. Every win is doubled.`:`${f.n} free ${f.n===1?'spin':'spins'} for Free Spin Friday`);
     $('.pays',v).innerHTML=this.payHTML();
   }
+  showJackpot(){$('.jack b',this.v).textContent=meter((this.jackShown||S.jackpot)*this.line)}
   payHTML(){
     const g=this.g,L=this.line,s=c=>symHTML(c,this.u.set);
     if(this.id==='tropic') return `<h3>Pays at this bet</h3><table class="ptab"><tr><th></th><th>3</th><th>4</th><th>5</th></tr>${Object.entries(g.pays).map(([k,p])=>`<tr><td>${s(k)}</td>${p.map(x=>`<td>${fmt(x*L)}</td>`).join('')}</tr>`).join('')}<tr><td>${s('S')}</td>${[3,4,5].map(n=>`<td>${fmt(g.scatterPay[n]*L*this.nl)}</td>`).join('')}</tr></table><p>${s('W')} stands in for any fruit.</p><p>${s('S')} Three anywhere start free spins.</p>`;
@@ -934,7 +949,7 @@ class SlotMachine{
     clearTimeout(this.next);
     if(!free&&!Wallet.place(bet)){this.setAuto(false);Wallet.checkBroke();return}
     this.busy=true;this.hurry=false;
-    if(this.id==='blazing')S.jackpot+=g.jackpotStep;
+    if(this.id==='blazing')Ev.growJackpot(1);
     const r=slotSpin(g,S.jackpot),sc=g.scatterPay&&g.scatterPay[r.scatters]||0,gold=golden?EVENTS.golden.extra:0,
       win=r2(r.wins.reduce((a,w)=>a+w.mult*line*this.boost(w.key)*(w.jackpot?1:mult*(1+gold)),0)+sc*bet*mult*(1+gold)),jack=r.wins.some(w=>w.jackpot);
     this.jackShown=S.jackpot; if(jack)S.jackpot=g.jackpotSeed;
@@ -1358,7 +1373,18 @@ $('#view-wheel .deal').onclick=wheelSpin;$('#wheelcard').onclick=()=>{location.h
 setInterval(()=>{lobbyEvents();if(current==='wheel')wheelSync2()},1000);
 function wheelSync2(){const b=$('#view-wheel .deal');if(!wheelBusy&&b.disabled&&Ev.spinsLeft())wheelSync()}
 
-function lobbyJackpot(){const b=$('.tj b');b.textContent=fmt(r2(S.jackpot*20))}
+function lobbyJackpot(){const b=$('.tj b');b.textContent=meter(S.jackpot*20)}
+/* The Blazing 7s jackpot ticks up every few seconds while the page is on screen. It holds still during a spin, so the amount shown is the amount that can be won. */
+function tickJackpot(){
+  const m=Machines.blazing;if(document.hidden||m.busy)return;
+  Ev.growJackpot();if(current==='lobby')lobbyJackpot();if(current==='blazing')m.showJackpot();
+}
+(function next(){setTimeout(()=>{tickJackpot();next()},2000+rand(4001))})();
+/* Saved on the way out, so the number is never lower on return. Only the jackpot is written, so a newer balance from another tab stays as it is. */
+function saveJackpot(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.jackpotAt<S.jackpotAt&&d.jackpot<S.jackpot)localStorage.setItem(KEY,JSON.stringify({...d,jackpot:S.jackpot,jackpotAt:S.jackpotAt}))}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>document.hidden?saveJackpot():tickJackpot());
 
 
 function route(){const id=location.hash.slice(1)||'lobby';if(id!==current||!route.done){route.done=true;show(id);lobbyEvents();if(current==='lobby')lobbyJackpot();syncTrays()}}

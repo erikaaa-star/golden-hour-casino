@@ -18,6 +18,7 @@ A bright, colorful casino you can play right in your browser. It's play money on
 - **Daily bonus wheel:** one free spin every day
 - **Daily challenges:** three new goals each day for bonus cash
 - **Mystery jackpot:** can drop on any slot spin
+- **Growing Blazing 7s jackpot:** climbs all day, even while you're away, up to double its starting amount
 
 ## Good to know
 
